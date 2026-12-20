@@ -18,6 +18,7 @@ use SugarCommerce\Conditions\Operators;
 use SugarCommerce\Conditions\Options\Periods;
 use SugarCommerce\Conditions\Options\Units;
 use SugarCommerce\WC\Cart\Lines;
+use SugarCommerce\WC\Conditions\Data\Money;
 use SugarCommerce\WC\Conditions\Data\Options;
 use SugarCommerce\WC\Units as Convert;
 use WC_Product;
@@ -125,7 +126,7 @@ final class Product {
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 20.00', 'sugarcommerce' ),
 				'min'           => 0,
-				'step'          => 0.01,
+				'step'          => Money::step(),
 				'description'   => __( 'What the product sells for now, a sale price included, as entered. A variable product\'s is its lowest.', 'sugarcommerce' ),
 				'compare_value' => Conditions::reading_product( static fn( WC_Product $product ): ?float => '' === (string) $product->get_price() ? null : (float) $product->get_price() ),
 				'required_args' => $required,
@@ -136,7 +137,7 @@ final class Product {
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 25.00', 'sugarcommerce' ),
 				'min'           => 0,
-				'step'          => 0.01,
+				'step'          => Money::step(),
 				'description'   => __( 'The product\'s price before any sale, as entered.', 'sugarcommerce' ),
 				'compare_value' => Conditions::reading_product( static fn( WC_Product $product ): ?float => '' === (string) $product->get_regular_price() ? null : (float) $product->get_regular_price() ),
 				'required_args' => $required,

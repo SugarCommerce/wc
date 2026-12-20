@@ -17,6 +17,7 @@ use SugarCommerce\Conditions\Options\Units;
 use SugarCommerce\WC\Cart\Scope;
 use SugarCommerce\WC\Cart\Snapshot;
 use SugarCommerce\WC\Conditions\Data\ItemPicks;
+use SugarCommerce\WC\Conditions\Data\Money;
 
 /**
  * Measures over part of the cart: the quantity, spend, weight and share
@@ -56,7 +57,7 @@ final class Items {
 			],
 			'wc_items_subtotal' => $common + [
 				'label'         => __( 'Spend on the items in', 'sugarcommerce' ),
-				'step'          => 0.01,
+				'step'          => Money::step(),
 				/* translators: %s: how picking items works */
 				'description'   => sprintf( __( 'What the items picked come to before coupons, with tax if your cart shows prices with tax. %s', 'sugarcommerce' ), $picks ),
 				'compare_value' => self::measuring( static fn( Snapshot $items ): float => $items->subtotal() ),

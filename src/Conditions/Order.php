@@ -16,6 +16,7 @@ namespace SugarCommerce\WC\Conditions;
 use SugarCommerce\Conditions\Helpers\DateTime;
 use SugarCommerce\Conditions\Operators;
 use SugarCommerce\Conditions\Options\Periods;
+use SugarCommerce\WC\Conditions\Data\Money;
 use SugarCommerce\WC\Conditions\Data\Options;
 use WC_Order;
 
@@ -101,7 +102,7 @@ final class Order {
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 10.00', 'sugarcommerce' ),
 				'min'           => 0,
-				'step'          => 0.01,
+				'step'          => Money::step(),
 				'description'   => __( 'How much of the order has been refunded so far.', 'sugarcommerce' ),
 				'compare_value' => Conditions::reading_order( static fn( WC_Order $order ): float => (float) $order->get_total_refunded() ),
 				'required_args' => $required,

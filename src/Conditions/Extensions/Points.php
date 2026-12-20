@@ -15,6 +15,7 @@ namespace SugarCommerce\WC\Conditions\Extensions;
 
 use SugarCommerce\WC\Cart\Snapshot;
 use SugarCommerce\WC\Conditions\Conditions;
+use SugarCommerce\WC\Conditions\Data\Money;
 use SugarCommerce\WC\Extensions\Points as Reader;
 
 /**
@@ -52,7 +53,7 @@ final class Points {
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 5.00', 'sugarcommerce' ),
 				'min'           => 0,
-				'step'          => 0.01,
+				'step'          => Money::step(),
 				'description'   => __( 'What points redeemed take off the order, with tax if your cart shows prices with tax. More than 0 when the shopper pays with points.', 'sugarcommerce' ),
 				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): float => $cart->paid_with_points() ),
 				'required_args' => [ 'cart' ],

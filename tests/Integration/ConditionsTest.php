@@ -117,6 +117,28 @@ final class ConditionsTest extends TestCase {
 	}
 
 	/**
+	 * A money condition's field steps by the shop's smallest amount, so a
+	 * shop in dinars can write 12.345 and a shop in yen writes whole yen;
+	 * sizes and shares keep their hundredths.
+	 *
+	 * @return void
+	 */
+	public function test_money_fields_step_by_the_shops_decimals(): void {
+		$step = static fn( string $id ): float => (float) Conditions::get_all()[ $id ]['step'];
+
+		update_option( 'woocommerce_price_num_decimals', 3 );
+
+		$this->assertSame( 0.001, $step( 'wc_cart_subtotal' ) );
+		$this->assertSame( 0.001, $step( 'wc_customer_average_order' ) );
+		$this->assertSame( 0.001, $step( 'wc_product_price' ) );
+		$this->assertSame( 0.01, $step( 'wc_cart_longest_side' ) );
+
+		update_option( 'woocommerce_price_num_decimals', 0 );
+
+		$this->assertSame( 1.0, $step( 'wc_cart_subtotal' ) );
+	}
+
+	/**
 	 * Postcodes are matched as shipping zones match them: wildcards and
 	 * ranges, spaces and case ignored.
 	 *

@@ -18,6 +18,7 @@ use SugarCommerce\Conditions\Helpers\Velocity as Window;
 use SugarCommerce\Conditions\Operators;
 use SugarCommerce\Conditions\Options\Periods;
 use SugarCommerce\WC\Cart\Snapshot;
+use SugarCommerce\WC\Conditions\Data\Money;
 use SugarCommerce\WC\Conditions\Data\Options;
 use SugarCommerce\WC\Orders\History;
 
@@ -94,7 +95,7 @@ final class Customer {
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 500.00', 'sugarcommerce' ),
 				'min'           => 0,
-				'step'          => 0.01,
+				'step'          => Money::step(),
 				'description'   => __( 'What the shopper\'s paid orders came to.', 'sugarcommerce' ),
 				'compare_value' => static fn( array $args ): ?float => History::summary( $args )['spent'] ?? null,
 				'required_args' => $required,
@@ -105,7 +106,7 @@ final class Customer {
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 40.00', 'sugarcommerce' ),
 				'min'           => 0,
-				'step'          => 0.01,
+				'step'          => Money::step(),
 				'description'   => __( 'What the shopper\'s paid orders came to on average. A shopper with no paid orders has no average, so a rule asking about it does not apply to them.', 'sugarcommerce' ),
 				'compare_value' => static function ( array $args ): ?float {
 					$summary = History::summary( $args );
@@ -150,7 +151,7 @@ final class Customer {
 				'units'         => Periods::get_window_units(),
 				'placeholder'   => __( 'e.g. 200.00', 'sugarcommerce' ),
 				'min'           => 0,
-				'step'          => 0.01,
+				'step'          => Money::step(),
 				'description'   => __( 'What the shopper\'s paid orders came to in the time chosen.', 'sugarcommerce' ),
 				'compare_value' => static fn( array $args ): ?float => History::summary( $args, self::since( $args ) )['spent'] ?? null,
 				'required_args' => $required,

@@ -16,6 +16,7 @@ namespace SugarCommerce\WC\Conditions;
 use SugarCommerce\Conditions\Operators;
 use SugarCommerce\Conditions\Options\Units;
 use SugarCommerce\WC\Cart\Snapshot;
+use SugarCommerce\WC\Conditions\Data\Money;
 use SugarCommerce\WC\Conditions\Data\Options;
 
 /**
@@ -42,7 +43,7 @@ final class Cart {
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 50.00', 'sugarcommerce' ),
 				'min'           => 0,
-				'step'          => 0.01,
+				'step'          => Money::step(),
 				'description'   => __( 'What the items come to before coupons, with tax if your cart shows prices with tax.', 'sugarcommerce' ),
 				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): float => $cart->subtotal() ),
 				'required_args' => [ 'cart' ],
@@ -53,7 +54,7 @@ final class Cart {
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 50.00', 'sugarcommerce' ),
 				'min'           => 0,
-				'step'          => 0.01,
+				'step'          => Money::step(),
 				'description'   => __( 'What the items come to after coupons, before shipping and fees, with tax if your cart shows prices with tax.', 'sugarcommerce' ),
 				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): float => $cart->net() ),
 				'required_args' => [ 'cart' ],
@@ -64,7 +65,7 @@ final class Cart {
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 50.00', 'sugarcommerce' ),
 				'min'           => 0,
-				'step'          => 0.01,
+				'step'          => Money::step(),
 				'description'   => __( 'The whole order: items, shipping, fees and tax, as WooCommerce last added it up. A rule that changes shipping or adds a fee sees the total before its own change.', 'sugarcommerce' ),
 				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): float => $cart->total ),
 				'required_args' => [ 'cart' ],
@@ -75,7 +76,7 @@ final class Cart {
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 10.00', 'sugarcommerce' ),
 				'min'           => 0,
-				'step'          => 0.01,
+				'step'          => Money::step(),
 				'description'   => __( 'What the coupons take off, with tax if your cart shows prices with tax.', 'sugarcommerce' ),
 				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): float => $cart->discount() ),
 				'required_args' => [ 'cart' ],
@@ -86,7 +87,7 @@ final class Cart {
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 5.00', 'sugarcommerce' ),
 				'min'           => 0,
-				'step'          => 0.01,
+				'step'          => Money::step(),
 				'description'   => __( 'What shipping costs, with tax if your cart shows prices with tax. 0 until shipping is chosen.', 'sugarcommerce' ),
 				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): float => $cart->shipping_cost() ),
 				'required_args' => [ 'cart' ],
@@ -97,7 +98,7 @@ final class Cart {
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 2.50', 'sugarcommerce' ),
 				'min'           => 0,
-				'step'          => 0.01,
+				'step'          => Money::step(),
 				'description'   => __( 'What the fees come to, with tax if your cart shows prices with tax, as WooCommerce last added them up.', 'sugarcommerce' ),
 				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): float => $cart->fees() ),
 				'required_args' => [ 'cart' ],
@@ -108,7 +109,7 @@ final class Cart {
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 10.00', 'sugarcommerce' ),
 				'min'           => 0,
-				'step'          => 0.01,
+				'step'          => Money::step(),
 				'description'   => __( 'All the tax on the order.', 'sugarcommerce' ),
 				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): float => $cart->tax_total ),
 				'required_args' => [ 'cart' ],
@@ -152,7 +153,7 @@ final class Cart {
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 500.00', 'sugarcommerce' ),
 				'min'           => 0,
-				'step'          => 0.01,
+				'step'          => Money::step(),
 				'description'   => __( 'The price of the dearest item in the cart, for one, before coupons, with tax if your cart shows prices with tax.', 'sugarcommerce' ),
 				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): float => $cart->dearest_item() ),
 				'required_args' => [ 'cart' ],
