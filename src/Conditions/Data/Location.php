@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\WC\Conditions\Data;
 
+use SugarCommerce\Sanitize\Cast;
 use SugarCommerce\WC\Cart\Address;
 use WC_Shipping_Zones;
 
@@ -106,7 +107,7 @@ final class Location {
 			return null;
 		}
 
-		$written = array_values( array_filter( array_map( 'trim', array_map( 'strval', (array) $patterns ) ) ) );
+		$written = Cast::strings( $patterns );
 		$objects = [];
 
 		foreach ( $written as $index => $pattern ) {

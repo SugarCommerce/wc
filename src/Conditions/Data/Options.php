@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\WC\Conditions\Data;
 
+use Automattic\WooCommerce\Utilities\OrderUtil;
 use SugarCommerce\Sanitize\Cast;
 use SugarCommerce\WC\Orders\Tables;
 use WC_Data_Store;
@@ -373,7 +374,7 @@ final class Options {
 
 		foreach ( wc_get_order_statuses() as $status => $label ) {
 			if ( ! in_array( $status, Tables::UNCOUNTED, true ) ) {
-				$statuses[ str_starts_with( $status, 'wc-' ) ? substr( $status, 3 ) : $status ] = $label;
+				$statuses[ OrderUtil::remove_status_prefix( $status ) ] = $label;
 			}
 		}
 
@@ -526,7 +527,9 @@ final class Options {
 	}
 
 	/**
-	 * A `value => label` list as picker options.
+	 * A `value => label` list as picker options, the labels decoded:
+	 * WooCommerce keeps entities in names ("Cura&ccedil;ao"), which
+	 * sugarcommerce/support's Arr::to_options() would pass through.
 	 *
 	 * @param array<string|int, string> $items The list.
 	 *
