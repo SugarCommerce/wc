@@ -32,7 +32,7 @@ from posts, whichever the shop uses.
 * Ask about the cart's money: subtotal, after coupons, total, discount, shipping, fees, tax and the dearest item
 * Ask about coupons by name or as written ("starts with STAFF"); points redeemed with Points and Rewards are not a coupon
 * Ask about its items: quantities and the most of one item, products, categories (a sub-category counts for its parent), tags, brands, attribute values, shipping classes, types, sale and backorder items, virtual items and downloads
-* Measure part of the cart: the quantity, spend, weight, share and different products of the items picked by category, tag, brand, attribute value, shipping class, product, type or status -- "weight of the items in Bulky", "every item is a download"
+* Measure part of the cart: the quantity, spend, weight, share and different products of the items picked by category, tag, brand, attribute value, shipping class, seller, product, type or status -- "weight of the items in Bulky", "every item is a download"
 * Ask about sizes as carriers measure them: total and heaviest weight, chargeable weight with the courier's divisor, volume, each side of the biggest item (so "fits in a box" is three rules), and length plus girth
 * Spot products with no weight or size entered
 * Ask about the shipping and billing addresses: country, continent, state, postcode with wildcards and ranges, city, shipping zone, PO box, a different shipping address, a company, a house number, and whether it is in the shop's own country or state, the EU or the EU VAT area
@@ -41,6 +41,8 @@ from posts, whichever the shop uses.
 * Ask about the shopper's history: orders, paid orders, spend, average order, time since the last order, recent orders and spend, products and categories bought, refunds and failed payments
 * Ask about a placed order (status, paid, where it was placed, currency, note, refunds, age) and judge every cart condition against it
 * Ask about one product: price, stock, sale, weight, featured, sales, rating, reviews, age and its terms
+* With WooCommerce Subscriptions: subscriptions in the cart, their billing period, trial and sign-up fee, what paying for them is (new, renewal, resubscribe, switch), a cart working out a future payment, the shopper's active subscriptions, and what an order is to its subscription
+* With EU VAT Number, Points and Rewards, Product Add-Ons and Product Vendors: a VAT number given, the points balance and what points paid, the add-ons chosen, and the sellers in the cart -- each only while its extension is active
 * Answer sugarcommerce/conditions' velocity conditions from WooCommerce's orders, and give its email, IP and country conditions their arguments
 * Read every product's terms in one query, and the shopper's history in one more
 
@@ -103,8 +105,8 @@ Conditions::matches( 'myplugin_badges', $rule_conditions, [ 'product' => $produc
 ```
 
 Three things a plugin switches on once, if its rules use them: keeping
-the email, names, company and phone typed in the classic checkout (whose
-refresh saves only the address), the cart's clock, for "time since the
+the email, names, company, phone and VAT number typed in the classic
+checkout (whose refresh saves only the address), the cart's clock, for "time since the
 first item went in", and the answers to the velocity conditions:
 
 ```php
@@ -115,7 +117,8 @@ SugarCommerce\WC\Orders\Velocity::register();
 
 ## Documentation
 
-* `Conditions\Conditions::get_all()` and `get_by_category()`: `cart`, `items`, `shipping`, `billing`, `checkout`, `customer`, `order` and `product`
+* `Conditions\Conditions::get_all()` and `get_by_category()`: `cart`, `items`, `shipping`, `billing`, `checkout`, `customer`, `order` and `product`; while their extension is active, `subscriptions`, `eu_vat`, `points`, `addons` and `vendors`
+* `Extensions\*`: how each extension keeps its data, read through its own functions where it has them
 * `Cart\Scope`: which items an `items` rule picked; picks of one kind are alternatives, different kinds narrow it. `Snapshot::within()` keeps only those items
 * `Cart\Reader`: `cart()`, `package()`, `order()` and `order_args()` make a `Cart\Snapshot`; its `args()` are what the conditions read
 * `Cart\Form`: keeps what the shopper typed in the classic checkout on each refresh

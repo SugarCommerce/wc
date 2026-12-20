@@ -46,6 +46,15 @@ final class Form {
 	];
 
 	/**
+	 * Where the VAT number typed for WooCommerce EU VAT Number is kept: our
+	 * own session key, as the extension keeps it only for the request that
+	 * checks it.
+	 *
+	 * @since 1.0.0
+	 */
+	public const string VAT_NUMBER = 'sugarcommerce_wc_vat_number';
+
+	/**
 	 * Keep what was typed on each classic checkout refresh.
 	 *
 	 * @return void
@@ -87,5 +96,25 @@ final class Form {
 		}
 
 		WC()->customer->set_props( $props );
+
+		// The VAT number, when the form has the field: the shipping one when
+		// shipping elsewhere and one was given, as the extension reads it.
+		if ( null !== WC()->session && ( isset( $form['billing_vat_number'] ) || isset( $form['shipping_vat_number'] ) ) ) {
+			$shipping = empty( $form['ship_to_different_address'] ) ? '' : self::text( $form['shipping_vat_number'] ?? '' );
+
+			WC()->session->set( self::VAT_NUMBER, '' !== $shipping ? $shipping : self::text( $form['billing_vat_number'] ?? '' ) );
+		}
+	}
+
+	/**
+	 * One posted field as clean text.
+	 *
+	 * @param mixed $value The field.
+	 *
+	 * @return string '' for anything but text.
+	 * @since 1.0.0
+	 */
+	private static function text( mixed $value ): string {
+		return is_string( $value ) ? trim( wc_clean( $value ) ) : '';
 	}
 }

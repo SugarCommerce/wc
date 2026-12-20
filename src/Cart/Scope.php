@@ -32,14 +32,14 @@ final class Scope {
 	 *
 	 * @since 1.0.0
 	 */
-	public const array KINDS = [ 'product', 'product_cat', 'product_tag', 'product_brand', 'attribute', 'class', 'type' ];
+	public const array KINDS = [ 'product', 'product_cat', 'product_tag', 'product_brand', 'attribute', 'class', 'type', 'vendor' ];
 
 	/**
 	 * The statuses an item can be picked by.
 	 *
 	 * @since 1.0.0
 	 */
-	public const array STATUSES = [ 'on_sale', 'backorder', 'virtual', 'downloadable', 'needs_shipping', 'no_weight', 'no_size' ];
+	public const array STATUSES = [ 'on_sale', 'backorder', 'virtual', 'downloadable', 'needs_shipping', 'no_weight', 'no_size', 'subscription', 'has_addons' ];
 
 	/**
 	 * The picks, by kind.
@@ -125,6 +125,7 @@ final class Scope {
 			'product_tag'      => [] !== array_intersect( $line->tag_ids, $values ),
 			'product_brand'    => [] !== array_intersect( $line->brand_ids, $values ),
 			'attribute'        => [] !== array_intersect( $line->attribute_ids, $values ),
+			'vendor'           => [] !== array_intersect( $line->vendor_ids, $values ),
 			'class'            => in_array( $line->shipping_class_id, $values, true ),
 			'type'             => in_array( $line->type, $values, true ),
 			'status:on_sale'   => $line->on_sale,
@@ -134,6 +135,8 @@ final class Scope {
 			'status:needs_shipping' => $line->needs_shipping,
 			'status:no_weight' => ! $line->has_weight(),
 			'status:no_size'   => ! $line->has_size(),
+			'status:subscription' => $line->subscription,
+			'status:has_addons' => [] !== $line->addons,
 			default            => false,
 		};
 	}

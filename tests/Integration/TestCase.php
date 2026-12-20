@@ -12,7 +12,10 @@ namespace SugarCommerce\WC\Tests\Integration;
 
 use Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController;
 use Automattic\WooCommerce\Internal\DataStores\Orders\DataSynchronizer;
+use SugarCommerce\WC\Extensions\Points;
+use SugarCommerce\WC\Extensions\Subscriptions;
 use SugarCommerce\WC\Orders\History;
+use SugarCommerce\WC\Tests\Stubs\Answers;
 use WC_Cache_Helper;
 use WC_Customer;
 use WC_DateTime;
@@ -50,6 +53,9 @@ abstract class TestCase extends WP_UnitTestCase {
 		WC()->session->set( 'chosen_payment_method', '' );
 
 		History::forget();
+		Subscriptions::forget();
+		Points::forget();
+		Answers::reset();
 
 		// WooCommerce keeps its list of attributes in the object cache,
 		// which outlives each test's rollback of the rows it lists.

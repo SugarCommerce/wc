@@ -14,13 +14,16 @@ declare( strict_types=1 );
 namespace SugarCommerce\WC\Conditions\Data;
 
 use SugarCommerce\WC\Cart\Scope;
+use SugarCommerce\WC\Extensions\AddOns;
+use SugarCommerce\WC\Extensions\Subscriptions;
+use SugarCommerce\WC\Extensions\Vendors;
 use WC_Data_Store;
 use WC_Product;
 use WP_Term;
 
 /**
  * What an items rule can pick, for its search: categories, tags, brands,
- * attribute values, shipping classes, products, types and statuses, each
+ * attribute values, shipping classes, sellers, products, types and statuses, each
  * labelled with its kind -- "Category: Clothing", "Shipping class: Bulky".
  * The values are the picks {@see Scope} reads, such as `product_cat:12`.
  *
@@ -112,12 +115,17 @@ final class ItemPicks {
 			'needs_shipping' => __( 'Needs shipping', 'sugarcommerce' ),
 			'no_weight'      => __( 'No weight set', 'sugarcommerce' ),
 			'no_size'        => __( 'No size set', 'sugarcommerce' ),
+			'subscription'   => Subscriptions::is_active() ? __( 'Subscriptions', 'sugarcommerce' ) : null,
+			'has_addons'     => AddOns::is_active() ? __( 'With add-ons', 'sugarcommerce' ) : null,
 		];
 
 		$statuses = [];
 
+		// A status only an extension gives is offered while it is active.
 		foreach ( Scope::STATUSES as $status ) {
-			$statuses[ 'status:' . $status ] = $labels[ $status ];
+			if ( null !== $labels[ $status ] ) {
+				$statuses[ 'status:' . $status ] = $labels[ $status ];
+			}
 		}
 
 		return $statuses;
@@ -210,6 +218,10 @@ final class ItemPicks {
 
 		if ( taxonomy_exists( 'product_brand' ) ) {
 			$taxonomies['product_brand'] = [ 'product_brand', __( 'Brand', 'sugarcommerce' ) ];
+		}
+
+		if ( Vendors::is_active() ) {
+			$taxonomies[ Vendors::TAXONOMY ] = [ 'vendor', __( 'Seller', 'sugarcommerce' ) ];
 		}
 
 		foreach ( wc_get_attribute_taxonomy_names() as $taxonomy ) {

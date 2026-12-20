@@ -407,6 +407,58 @@ final class Options {
 	}
 
 	/**
+	 * How a subscription can be billed.
+	 *
+	 * @return array<int, array{value: string, label: string}>
+	 * @since 1.0.0
+	 */
+	public static function subscription_periods(): array {
+		return self::to_options(
+			[
+				'day'   => __( 'Daily', 'sugarcommerce' ),
+				'week'  => __( 'Weekly', 'sugarcommerce' ),
+				'month' => __( 'Monthly', 'sugarcommerce' ),
+				'year'  => __( 'Yearly', 'sugarcommerce' ),
+			]
+		);
+	}
+
+	/**
+	 * What paying for a subscription can be.
+	 *
+	 * @return array<int, array{value: string, label: string}>
+	 * @since 1.0.0
+	 */
+	public static function subscription_payments(): array {
+		return self::to_options(
+			[
+				'new'             => __( 'A new subscription', 'sugarcommerce' ),
+				'renewal'         => __( 'A renewal', 'sugarcommerce' ),
+				'resubscribe'     => __( 'Coming back to an ended one', 'sugarcommerce' ),
+				'switch'          => __( 'Switching to another', 'sugarcommerce' ),
+				'initial_payment' => __( 'A first payment left unpaid', 'sugarcommerce' ),
+			]
+		);
+	}
+
+	/**
+	 * What an order can be to its subscription.
+	 *
+	 * @return array<int, array{value: string, label: string}>
+	 * @since 1.0.0
+	 */
+	public static function subscription_orders(): array {
+		return self::to_options(
+			[
+				'parent'      => __( 'Started a subscription', 'sugarcommerce' ),
+				'renewal'     => __( 'A renewal', 'sugarcommerce' ),
+				'resubscribe' => __( 'A resubscribe', 'sugarcommerce' ),
+				'switch'      => __( 'A switch', 'sugarcommerce' ),
+			]
+		);
+	}
+
+	/**
 	 * Where an order can come from.
 	 *
 	 * @return array<int, array{value: string, label: string}>

@@ -63,6 +63,10 @@ final class Snapshot {
 	 * @param string   $account_email        The signed-in account's email, which typing cannot change; '' for a guest.
 	 * @param bool     $vat_exempt           Whether the shopper pays no tax, as WooCommerce marks them.
 	 * @param string   $currency             The currency the cart or order is in; '' when not known.
+	 * @param bool     $recurring            Whether this is a WooCommerce Subscriptions cart working out a future payment.
+	 * @param float    $points_redeemed      What points redeemed with Points and Rewards took off, before tax.
+	 * @param float    $points_redeemed_tax  The tax on that.
+	 * @param string   $vat_number           The VAT number given, for WooCommerce EU VAT Number; '' for none.
 	 *
 	 * @since 1.0.0
 	 */
@@ -93,6 +97,10 @@ final class Snapshot {
 		public readonly string $account_email = '',
 		public readonly bool $vat_exempt = false,
 		public readonly string $currency = '',
+		public readonly bool $recurring = false,
+		public readonly float $points_redeemed = 0.0,
+		public readonly float $points_redeemed_tax = 0.0,
+		public readonly string $vat_number = '',
 	) {}
 
 	/**
@@ -211,6 +219,108 @@ final class Snapshot {
 	 */
 	public function discount(): float {
 		return $this->taxed( $this->discount_total, $this->discount_tax );
+	}
+
+	/**
+	 * What points redeemed took off.
+	 *
+	 * @return float
+	 * @since 1.0.0
+	 */
+	public function paid_with_points(): float {
+		return $this->taxed( $this->points_redeemed, $this->points_redeemed_tax );
+	}
+
+	/**
+	 * The sellers of the items.
+	 *
+	 * @return int[]
+	 * @since 1.0.0
+	 */
+	public function vendor_ids(): array {
+		return self::flat( array_map( static fn( Line $line ): array => $line->vendor_ids, $this->lines ) );
+	}
+
+	/**
+	 * Whether an item has no seller: the shop's own.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public function has_shop_items(): bool {
+		return $this->any( static fn( Line $line ): bool => [] === $line->vendor_ids );
+	}
+
+	/**
+	 * The add-ons chosen, by name.
+	 *
+	 * @return string[]
+	 * @since 1.0.0
+	 */
+	public function addons(): array {
+		return self::words( array_map( static fn( Line $line ): array => $line->addons, $this->lines ) );
+	}
+
+	/**
+	 * How the subscriptions are billed.
+	 *
+	 * @return string[] `day`, `week`, `month`, `year`.
+	 * @since 1.0.0
+	 */
+	public function subscription_periods(): array {
+		return self::words( array_map( static fn( Line $line ): array => $line->subscription && '' !== $line->subscription_period ? [ $line->subscription_period ] : [], $this->lines ) );
+	}
+
+	/**
+	 * What paying for the subscriptions is: `new` for one bought now, or
+	 * the kind Subscriptions marked.
+	 *
+	 * @return string[]
+	 * @since 1.0.0
+	 */
+	public function subscription_kinds(): array {
+		return self::words(
+			array_map(
+				static function ( Line $line ): array {
+					if ( '' !== $line->subscription_kind ) {
+						return [ $line->subscription_kind ];
+					}
+
+					return $line->subscription ? [ 'new' ] : [];
+				},
+				$this->lines
+			)
+		);
+	}
+
+	/**
+	 * Whether an item is a subscription.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public function has_subscription(): bool {
+		return $this->any( static fn( Line $line ): bool => $line->subscription );
+	}
+
+	/**
+	 * Whether a subscription starts with a free trial.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public function has_trial(): bool {
+		return $this->any( static fn( Line $line ): bool => $line->subscription_trial );
+	}
+
+	/**
+	 * Whether a subscription has a sign-up fee.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public function has_sign_up_fee(): bool {
+		return $this->any( static fn( Line $line ): bool => $line->subscription_sign_up_fee );
 	}
 
 	/**
@@ -582,5 +692,17 @@ final class Snapshot {
 	 */
 	private static function flat( array $lists ): array {
 		return array_values( array_unique( array_map( 'intval', array_merge( [], ...$lists ) ) ) );
+	}
+
+	/**
+	 * Lists of names as one, each once.
+	 *
+	 * @param array<int, string[]> $lists The lists.
+	 *
+	 * @return string[]
+	 * @since 1.0.0
+	 */
+	private static function words( array $lists ): array {
+		return array_values( array_unique( array_map( 'strval', array_merge( [], ...$lists ) ) ) );
 	}
 }

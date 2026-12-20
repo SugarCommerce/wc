@@ -15,6 +15,7 @@ namespace SugarCommerce\WC\Conditions;
 
 use Closure;
 use SugarCommerce\WC\Cart\Snapshot;
+use SugarCommerce\WC\Extensions as Reader;
 use WC_Order;
 use WC_Product;
 
@@ -29,6 +30,10 @@ use WC_Product;
  * judged. A placed order gives one too ({@see \SugarCommerce\WC\Cart\Reader::order_args()}),
  * so they judge orders as well. The customer ones read who is buying; the
  * order ones the `order`, the product ones the `product`.
+ *
+ * The shop's extensions add their own while they are active: WooCommerce
+ * Subscriptions, EU VAT Number, Points and Rewards, Product Add-Ons and
+ * Product Vendors, each read as the extension keeps its data.
  *
  * @since 1.0.0
  */
@@ -49,14 +54,16 @@ final class Conditions {
 			Checkout::get_all(),
 			Customer::get_all(),
 			Order::get_all(),
-			Product::get_all()
+			Product::get_all(),
+			...array_values( array_map( static fn( callable $set ): array => $set(), self::extensions() ) )
 		);
 	}
 
 	/**
 	 * One group's conditions.
 	 *
-	 * @param string $category `cart`, `items`, `shipping`, `billing`, `checkout`, `customer`, `order` or `product`.
+	 * @param string $category `cart`, `items`, `shipping`, `billing`, `checkout`, `customer`, `order` or `product`;
+	 *                         for an active extension `subscriptions`, `eu_vat`, `points`, `addons` or `vendors`.
 	 *
 	 * @return array<string, array>
 	 * @since 1.0.0
@@ -71,8 +78,27 @@ final class Conditions {
 			'customer' => Customer::get_all(),
 			'order'    => Order::get_all(),
 			'product'  => Product::get_all(),
-			default    => [],
+			default    => isset( self::extensions()[ strtolower( $category ) ] ) ? self::extensions()[ strtolower( $category ) ]() : [],
 		};
+	}
+
+	/**
+	 * The conditions of the shop's active extensions, by category: each
+	 * set only while its extension is active.
+	 *
+	 * @return array<string, callable> Category => `fn(): array` giving its conditions.
+	 * @since 1.0.0
+	 */
+	private static function extensions(): array {
+		$sets = [
+			'subscriptions' => [ Reader\Subscriptions::is_active(), [ Extensions\Subscriptions::class, 'get_all' ] ],
+			'eu_vat'        => [ Reader\EuVat::is_active(), [ Extensions\EuVat::class, 'get_all' ] ],
+			'points'        => [ Reader\Points::is_active(), [ Extensions\Points::class, 'get_all' ] ],
+			'addons'        => [ Reader\AddOns::is_active(), [ Extensions\AddOns::class, 'get_all' ] ],
+			'vendors'       => [ Reader\Vendors::is_active(), [ Extensions\Vendors::class, 'get_all' ] ],
+		];
+
+		return array_map( static fn( array $set ): callable => $set[1], array_filter( $sets, static fn( array $set ): bool => $set[0] ) );
 	}
 
 	/**

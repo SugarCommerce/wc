@@ -51,6 +51,13 @@ final class Line {
 	 * @param int[]  $attribute_ids     The attribute values: a variation's chosen ones.
 	 * @param bool   $virtual           Whether it is virtual.
 	 * @param bool   $downloadable      Whether it comes with downloads.
+	 * @param int[]    $vendor_ids               The sellers it is sold by (Product Vendors).
+	 * @param string[] $addons                   The add-ons chosen for it, by name (Product Add-Ons).
+	 * @param bool     $subscription             Whether it is a subscription (WooCommerce Subscriptions).
+	 * @param string   $subscription_period      How it is billed: `day`, `week`, `month` or `year`; '' for none.
+	 * @param bool     $subscription_trial       Whether it starts with a free trial.
+	 * @param bool     $subscription_sign_up_fee Whether it has a sign-up fee.
+	 * @param string   $subscription_kind        What paying for it is: `renewal`, `resubscribe`, `switch`, `initial_payment`; '' for a purchase.
 	 *
 	 * @since 1.0.0
 	 */
@@ -77,6 +84,13 @@ final class Line {
 		public readonly array $attribute_ids = [],
 		public readonly bool $virtual = false,
 		public readonly bool $downloadable = false,
+		public readonly array $vendor_ids = [],
+		public readonly array $addons = [],
+		public readonly bool $subscription = false,
+		public readonly string $subscription_period = '',
+		public readonly bool $subscription_trial = false,
+		public readonly bool $subscription_sign_up_fee = false,
+		public readonly string $subscription_kind = '',
 	) {}
 
 	/**

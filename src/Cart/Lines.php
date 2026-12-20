@@ -13,6 +13,9 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\WC\Cart;
 
+use SugarCommerce\WC\Extensions\AddOns;
+use SugarCommerce\WC\Extensions\Subscriptions;
+use SugarCommerce\WC\Extensions\Vendors;
 use WC_Order;
 use WC_Order_Item_Product;
 use WC_Product;
@@ -56,7 +59,8 @@ final class Lines {
 					(float) ( $item['line_total'] ?? 0 ),
 					(float) ( $item['line_tax'] ?? 0 ),
 				],
-				self::chosen_in_cart( $product, $item )
+				self::chosen_in_cart( $product, $item ),
+				[ ...Subscriptions::cart_item( $item, $product ), ...AddOns::cart_item( $item ) ]
 			);
 		}
 
@@ -96,7 +100,8 @@ final class Lines {
 					(float) $item->get_total(),
 					(float) $item->get_total_tax(),
 				],
-				self::chosen_in_order( $product, $item )
+				self::chosen_in_order( $product, $item ),
+				[ ...Subscriptions::product( $product ), ...AddOns::order_item( $item ) ]
 			);
 		}
 
@@ -110,37 +115,42 @@ final class Lines {
 	 * @param int                   $quantity How many.
 	 * @param float[]               $amounts  Subtotal, its tax, total, its tax.
 	 * @param array<string, string> $chosen   A variation's attribute values: taxonomy => slug.
+	 * @param array<string, mixed>  $extended What the shop's extensions know of it: Line arguments.
 	 *
 	 * @return Line
 	 * @since 1.0.0
 	 */
-	private static function line( WC_Product $product, int $quantity, array $amounts, array $chosen ): Line {
+	private static function line( WC_Product $product, int $quantity, array $amounts, array $chosen, array $extended ): Line {
 		$parent_id = self::parent_id( $product );
 		$variation = $product->is_type( 'variation' );
 
 		return new Line(
-			product_id: $parent_id,
-			variation_id: $variation ? (int) $product->get_id() : 0,
-			quantity: $quantity,
-			subtotal: $amounts[0],
-			subtotal_tax: $amounts[1],
-			total: $amounts[2],
-			total_tax: $amounts[3],
-			weight: (float) $product->get_weight(),
-			length: (float) $product->get_length(),
-			width: (float) $product->get_width(),
-			height: (float) $product->get_height(),
-			shipping_class_id: (int) $product->get_shipping_class_id(),
-			category_ids: self::terms( $parent_id, 'product_cat' ),
-			tag_ids: self::terms( $parent_id, 'product_tag' ),
-			type: $variation ? self::type_of( $parent_id ) : (string) $product->get_type(),
-			on_sale: (bool) $product->is_on_sale(),
-			on_backorder: (bool) $product->is_on_backorder( $quantity ),
-			needs_shipping: (bool) $product->needs_shipping(),
-			brand_ids: taxonomy_exists( 'product_brand' ) ? self::terms( $parent_id, 'product_brand' ) : [],
-			attribute_ids: self::attribute_ids( $parent_id, $variation ? $chosen : [] ),
-			virtual: (bool) $product->is_virtual(),
-			downloadable: (bool) $product->is_downloadable()
+			...[
+				'product_id'        => $parent_id,
+				'variation_id'      => $variation ? (int) $product->get_id() : 0,
+				'quantity'          => $quantity,
+				'subtotal'          => $amounts[0],
+				'subtotal_tax'      => $amounts[1],
+				'total'             => $amounts[2],
+				'total_tax'         => $amounts[3],
+				'weight'            => (float) $product->get_weight(),
+				'length'            => (float) $product->get_length(),
+				'width'             => (float) $product->get_width(),
+				'height'            => (float) $product->get_height(),
+				'shipping_class_id' => (int) $product->get_shipping_class_id(),
+				'category_ids'      => self::terms( $parent_id, 'product_cat' ),
+				'tag_ids'           => self::terms( $parent_id, 'product_tag' ),
+				'type'              => $variation ? self::type_of( $parent_id ) : (string) $product->get_type(),
+				'on_sale'           => (bool) $product->is_on_sale(),
+				'on_backorder'      => (bool) $product->is_on_backorder( $quantity ),
+				'needs_shipping'    => (bool) $product->needs_shipping(),
+				'brand_ids'         => taxonomy_exists( 'product_brand' ) ? self::terms( $parent_id, 'product_brand' ) : [],
+				'attribute_ids'     => self::attribute_ids( $parent_id, $variation ? $chosen : [] ),
+				'virtual'           => (bool) $product->is_virtual(),
+				'downloadable'      => (bool) $product->is_downloadable(),
+				'vendor_ids'        => Vendors::is_active() ? self::terms( $parent_id, Vendors::TAXONOMY ) : [],
+				...$extended,
+			]
 		);
 	}
 

@@ -34,6 +34,9 @@ tests_add_filter(
 		}
 
 		require_once $wc_plugin;
+
+		// The extensions the library reads, as stand-ins: see the file.
+		require_once __DIR__ . '/Stubs/stand-ins.php';
 	}
 );
 

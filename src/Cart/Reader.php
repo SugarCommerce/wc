@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\WC\Cart;
 
+use SugarCommerce\WC\Extensions\EuVat;
 use SugarCommerce\WC\Extensions\Points;
 use WC_Cart;
 use WC_Coupon;
@@ -86,7 +87,11 @@ final class Reader {
 			ip_country: self::ip_country(),
 			account_email: self::account_email( (int) $customer->get_id() ),
 			vat_exempt: (bool) $customer->get_is_vat_exempt(),
-			currency: (string) get_woocommerce_currency()
+			currency: (string) get_woocommerce_currency(),
+			recurring: ! empty( $cart->recurring_cart_key ?? null ),
+			points_redeemed: $points,
+			points_redeemed_tax: $points_tax,
+			vat_number: EuVat::cart_number()
 		);
 	}
 
@@ -168,7 +173,10 @@ final class Reader {
 			ip: (string) $order->get_customer_ip_address( 'edit' ),
 			account_email: self::account_email( (int) $order->get_customer_id() ),
 			vat_exempt: 'yes' === $order->get_meta( 'is_vat_exempt' ),
-			currency: (string) $order->get_currency( 'edit' )
+			currency: (string) $order->get_currency( 'edit' ),
+			points_redeemed: $points,
+			points_redeemed_tax: $points_tax,
+			vat_number: EuVat::order_number( $order )
 		);
 	}
 

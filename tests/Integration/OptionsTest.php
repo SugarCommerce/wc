@@ -98,7 +98,7 @@ final class OptionsTest extends TestCase {
 		$this->assertContains( 'processing', $statuses );
 		$this->assertNotContains( 'checkout-draft', $statuses );
 		$this->assertNotContains( 'wc-processing', $statuses );
-		$this->assertSame( [ 'checkout', 'store-api', 'admin', 'rest-api' ], $this->values( Options::created_via() ) );
+		$this->assertSame( [ 'checkout', 'store-api', 'admin', 'rest-api', 'subscription' ], $this->values( Options::created_via() ), 'Renewals while Subscriptions is active.' );
 		$this->assertContains( 'GBP', $this->values( Options::currencies() ) );
 		$this->assertSame( [ 'cm', 'm', 'in', 'ft' ], $this->values( Options::volume_units() ) );
 		$this->assertSame( [ 'kg:5000', 'kg:4000', 'kg:6000', 'lb:139', 'lb:166' ], $this->values( Options::chargeable_units() ) );
