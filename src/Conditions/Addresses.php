@@ -85,7 +85,7 @@ final class Addresses {
 				'required_args' => $required,
 			],
 			"wc_{$type}_state"    => [
-				'label'         => __( 'State or county', 'sugarcommerce' ),
+				'label'         => __( 'State or County', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'ajax',
 				'multiple'      => true,
@@ -117,7 +117,7 @@ final class Addresses {
 				'required_args' => $required,
 			],
 			"wc_{$type}_po_box"   => [
-				'label'         => __( 'Is a PO box', 'sugarcommerce' ),
+				'label'         => __( 'Is a PO Box', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => $words['po_box'],

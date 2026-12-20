@@ -57,7 +57,7 @@ final class Order {
 				'required_args' => $required,
 			],
 			'wc_order_is_paid'     => [
-				'label'         => __( 'Is paid', 'sugarcommerce' ),
+				'label'         => __( 'Is Paid', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether the order is paid: processing or completed.', 'sugarcommerce' ),
@@ -65,7 +65,7 @@ final class Order {
 				'required_args' => $required,
 			],
 			'wc_order_created_via' => [
-				'label'         => __( 'Placed through', 'sugarcommerce' ),
+				'label'         => __( 'Placed Through', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'select',
 				'multiple'      => true,
@@ -89,7 +89,7 @@ final class Order {
 				'required_args' => $required,
 			],
 			'wc_order_has_note'    => [
-				'label'         => __( 'Has a note from the shopper', 'sugarcommerce' ),
+				'label'         => __( 'Has a Note from the Shopper', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether the shopper left a note with the order.', 'sugarcommerce' ),
@@ -97,7 +97,7 @@ final class Order {
 				'required_args' => $required,
 			],
 			'wc_order_refunded'    => [
-				'label'         => __( 'Amount refunded', 'sugarcommerce' ),
+				'label'         => __( 'Amount Refunded', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 10.00', 'sugarcommerce' ),
@@ -108,7 +108,7 @@ final class Order {
 				'required_args' => $required,
 			],
 			'wc_order_age'         => [
-				'label'         => __( 'Time since it was placed', 'sugarcommerce' ),
+				'label'         => __( 'Time Since It Was Placed', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number_unit',
 				'units'         => Periods::get_units(),

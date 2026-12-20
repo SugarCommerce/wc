@@ -50,7 +50,7 @@ final class Vendors {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_vendors_count'      => [
-				'label'         => __( 'Number of sellers', 'sugarcommerce' ),
+				'label'         => __( 'Number of Sellers', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 2', 'sugarcommerce' ),
@@ -61,7 +61,7 @@ final class Vendors {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_vendors_shop_items' => [
-				'label'         => __( 'Has your shop\'s own items', 'sugarcommerce' ),
+				'label'         => __( 'Has Your Shop\'s Own Items', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether an item in the cart has no seller: your shop sells it itself.', 'sugarcommerce' ),

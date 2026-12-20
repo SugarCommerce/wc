@@ -437,7 +437,7 @@ final class Snapshot {
 
 	/**
 	 * The shipping classes of the items to be shipped; 0 for an item without
-	 * one, so a rule can name "No shipping class".
+	 * one, so a rule can name "No Shipping Class".
 	 *
 	 * @return int[]
 	 * @since 1.0.0

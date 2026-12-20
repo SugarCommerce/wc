@@ -59,7 +59,7 @@ final class Customer {
 				'required_args' => $required,
 			],
 			'wc_customer_account_email'    => [
-				'label'         => __( 'Account email', 'sugarcommerce' ),
+				'label'         => __( 'Account Email', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'email',
 				'placeholder'   => __( 'e.g. anna@example.com, @example.com, .edu', 'sugarcommerce' ),
@@ -68,7 +68,7 @@ final class Customer {
 				'required_args' => $required,
 			],
 			'wc_customer_order_count'      => [
-				'label'         => __( 'Orders placed before', 'sugarcommerce' ),
+				'label'         => __( 'Orders Placed Before', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 0', 'sugarcommerce' ),
@@ -79,7 +79,7 @@ final class Customer {
 				'required_args' => $required,
 			],
 			'wc_customer_paid_orders'      => [
-				'label'         => __( 'Paid orders', 'sugarcommerce' ),
+				'label'         => __( 'Paid Orders', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 3', 'sugarcommerce' ),
@@ -90,7 +90,7 @@ final class Customer {
 				'required_args' => $required,
 			],
 			'wc_customer_total_spent'      => [
-				'label'         => __( 'Total spent', 'sugarcommerce' ),
+				'label'         => __( 'Total Spent', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 500.00', 'sugarcommerce' ),
@@ -101,7 +101,7 @@ final class Customer {
 				'required_args' => $required,
 			],
 			'wc_customer_average_order'    => [
-				'label'         => __( 'Average order', 'sugarcommerce' ),
+				'label'         => __( 'Average Order', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 40.00', 'sugarcommerce' ),
@@ -117,7 +117,7 @@ final class Customer {
 				'required_args' => $required,
 			],
 			'wc_customer_last_order'       => [
-				'label'         => __( 'Time since the last paid order', 'sugarcommerce' ),
+				'label'         => __( 'Time Since the Last Paid Order', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number_unit',
 				'units'         => Periods::get_age_units(),
@@ -133,7 +133,7 @@ final class Customer {
 				'required_args' => $required,
 			],
 			'wc_customer_recent_orders'    => [
-				'label'         => __( 'Orders placed recently', 'sugarcommerce' ),
+				'label'         => __( 'Orders Placed Recently', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number_unit',
 				'units'         => Periods::get_window_units(),
@@ -145,7 +145,7 @@ final class Customer {
 				'required_args' => $required,
 			],
 			'wc_customer_recent_spend'     => [
-				'label'         => __( 'Spent recently', 'sugarcommerce' ),
+				'label'         => __( 'Spent Recently', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number_unit',
 				'units'         => Periods::get_window_units(),
@@ -157,7 +157,7 @@ final class Customer {
 				'required_args' => $required,
 			],
 			'wc_customer_bought'           => [
-				'label'         => __( 'Products bought before', 'sugarcommerce' ),
+				'label'         => __( 'Products Bought Before', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'ajax',
 				'multiple'      => true,
@@ -169,7 +169,7 @@ final class Customer {
 				'required_args' => $required,
 			],
 			'wc_customer_bought_categories' => [
-				'label'         => __( 'Categories bought from before', 'sugarcommerce' ),
+				'label'         => __( 'Categories Bought from Before', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'term',
 				'taxonomy'      => 'product_cat',
@@ -181,7 +181,7 @@ final class Customer {
 				'required_args' => $required,
 			],
 			'wc_customer_refunded_orders'  => [
-				'label'         => __( 'Refunded orders', 'sugarcommerce' ),
+				'label'         => __( 'Refunded Orders', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 2', 'sugarcommerce' ),
@@ -192,7 +192,7 @@ final class Customer {
 				'required_args' => $required,
 			],
 			'wc_customer_refund_rate'      => [
-				'label'         => __( 'Refund rate (%)', 'sugarcommerce' ),
+				'label'         => __( 'Refund Rate (%)', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 25', 'sugarcommerce' ),
@@ -209,7 +209,7 @@ final class Customer {
 				'required_args' => $required,
 			],
 			'wc_customer_failed_orders'    => [
-				'label'         => __( 'Failed orders', 'sugarcommerce' ),
+				'label'         => __( 'Failed Orders', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 3', 'sugarcommerce' ),

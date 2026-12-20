@@ -65,7 +65,7 @@ final class OptionsTest extends TestCase {
 
 	/**
 	 * Shipping: zones with the "not covered" zone, every method by kind and
-	 * each zone's own, classes with "No shipping class".
+	 * each zone's own, classes with "No Shipping Class".
 	 *
 	 * @return void
 	 */

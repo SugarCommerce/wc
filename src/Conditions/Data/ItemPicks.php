@@ -24,7 +24,7 @@ use WP_Term;
 /**
  * What an items rule can pick, for its search: categories, tags, brands,
  * attribute values, shipping classes, sellers, products, types and statuses, each
- * labelled with its kind -- "Category: Clothing", "Shipping class: Bulky".
+ * labelled with its kind -- "Category: Clothing", "Shipping Class: Bulky".
  * The values are the picks {@see Scope} reads, such as `product_cat:12`.
  *
  * @since 1.0.0
@@ -82,7 +82,7 @@ final class ItemPicks {
 			if ( isset( $named[ $pick ] ) ) {
 				$options[] = self::option( $pick, $named[ $pick ] );
 			} elseif ( 'class' === $kind && '0' === $value ) {
-				$options[] = self::option( $pick, __( 'Shipping class: None', 'sugarcommerce' ) );
+				$options[] = self::option( $pick, __( 'Shipping Class: None', 'sugarcommerce' ) );
 			} elseif ( 'product' === $kind ) {
 				$products[] = absint( $value );
 			} elseif ( in_array( $kind, Scope::KINDS, true ) ) {
@@ -108,15 +108,15 @@ final class ItemPicks {
 	 */
 	private static function statuses(): array {
 		$labels = [
-			'on_sale'        => __( 'On sale', 'sugarcommerce' ),
-			'backorder'      => __( 'On backorder', 'sugarcommerce' ),
+			'on_sale'        => __( 'On Sale', 'sugarcommerce' ),
+			'backorder'      => __( 'On Backorder', 'sugarcommerce' ),
 			'virtual'        => __( 'Virtual', 'sugarcommerce' ),
 			'downloadable'   => __( 'Downloadable', 'sugarcommerce' ),
-			'needs_shipping' => __( 'Needs shipping', 'sugarcommerce' ),
-			'no_weight'      => __( 'No weight set', 'sugarcommerce' ),
-			'no_size'        => __( 'No size set', 'sugarcommerce' ),
+			'needs_shipping' => __( 'Needs Shipping', 'sugarcommerce' ),
+			'no_weight'      => __( 'No Weight Set', 'sugarcommerce' ),
+			'no_size'        => __( 'No Size Set', 'sugarcommerce' ),
 			'subscription'   => Subscriptions::is_active() ? __( 'Subscriptions', 'sugarcommerce' ) : null,
-			'has_addons'     => AddOns::is_active() ? __( 'With add-ons', 'sugarcommerce' ) : null,
+			'has_addons'     => AddOns::is_active() ? __( 'With Add-Ons', 'sugarcommerce' ) : null,
 		];
 
 		$statuses = [];
@@ -213,7 +213,7 @@ final class ItemPicks {
 		$taxonomies = [
 			'product_cat'            => [ 'product_cat', __( 'Category', 'sugarcommerce' ) ],
 			'product_tag'            => [ 'product_tag', __( 'Tag', 'sugarcommerce' ) ],
-			'product_shipping_class' => [ 'class', __( 'Shipping class', 'sugarcommerce' ) ],
+			'product_shipping_class' => [ 'class', __( 'Shipping Class', 'sugarcommerce' ) ],
 		];
 
 		if ( taxonomy_exists( 'product_brand' ) ) {

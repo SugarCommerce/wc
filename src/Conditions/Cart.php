@@ -49,7 +49,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_net'               => [
-				'label'         => __( 'Subtotal after coupons', 'sugarcommerce' ),
+				'label'         => __( 'Subtotal After Coupons', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 50.00', 'sugarcommerce' ),
@@ -60,7 +60,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_total' => [
-				'label'         => __( 'Order total', 'sugarcommerce' ),
+				'label'         => __( 'Order Total', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 50.00', 'sugarcommerce' ),
@@ -71,7 +71,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_discount' => [
-				'label'         => __( 'Coupon discount', 'sugarcommerce' ),
+				'label'         => __( 'Coupon Discount', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 10.00', 'sugarcommerce' ),
@@ -82,7 +82,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_shipping_cost' => [
-				'label'         => __( 'Shipping cost', 'sugarcommerce' ),
+				'label'         => __( 'Shipping Cost', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 5.00', 'sugarcommerce' ),
@@ -115,7 +115,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_quantity'          => [
-				'label'         => __( 'Number of items', 'sugarcommerce' ),
+				'label'         => __( 'Number of Items', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 3', 'sugarcommerce' ),
@@ -126,7 +126,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_distinct_products' => [
-				'label'         => __( 'Number of different products', 'sugarcommerce' ),
+				'label'         => __( 'Number of Different Products', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 2', 'sugarcommerce' ),
@@ -137,7 +137,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_largest_quantity'  => [
-				'label'         => __( 'Most of one item', 'sugarcommerce' ),
+				'label'         => __( 'Most of One Item', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 10', 'sugarcommerce' ),
@@ -148,7 +148,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_dearest_item'      => [
-				'label'         => __( 'Most expensive item', 'sugarcommerce' ),
+				'label'         => __( 'Most Expensive Item', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 500.00', 'sugarcommerce' ),
@@ -171,7 +171,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_longest_side'      => [
-				'label'         => __( 'Longest side of an item', 'sugarcommerce' ),
+				'label'         => __( 'Longest Side of an Item', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number_unit',
 				'units'         => Units::get_length(),
@@ -183,7 +183,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_middle_side' => [
-				'label'         => __( 'Middle side of an item', 'sugarcommerce' ),
+				'label'         => __( 'Middle Side of an Item', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number_unit',
 				'units'         => Units::get_length(),
@@ -195,7 +195,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_shortest_side' => [
-				'label'         => __( 'Shortest side of an item', 'sugarcommerce' ),
+				'label'         => __( 'Shortest Side of an Item', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number_unit',
 				'units'         => Units::get_length(),
@@ -207,7 +207,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_length_and_girth' => [
-				'label'         => __( 'Length plus girth of an item', 'sugarcommerce' ),
+				'label'         => __( 'Length Plus Girth of an Item', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number_unit',
 				'units'         => Units::get_length(),
@@ -219,7 +219,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_heaviest_item' => [
-				'label'         => __( 'Heaviest item', 'sugarcommerce' ),
+				'label'         => __( 'Heaviest Item', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number_unit',
 				'units'         => Units::get_weight(),
@@ -231,7 +231,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_chargeable_weight' => [
-				'label'         => __( 'Chargeable weight', 'sugarcommerce' ),
+				'label'         => __( 'Chargeable Weight', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number_unit',
 				'units'         => Options::chargeable_units(),
@@ -273,7 +273,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_categories'        => [
-				'label'         => __( 'Product categories', 'sugarcommerce' ),
+				'label'         => __( 'Product Categories', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'term',
 				'taxonomy'      => 'product_cat',
@@ -285,7 +285,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_tags'              => [
-				'label'         => __( 'Product tags', 'sugarcommerce' ),
+				'label'         => __( 'Product Tags', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'term',
 				'taxonomy'      => 'product_tag',
@@ -321,7 +321,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_shipping_classes'  => [
-				'label'         => __( 'Shipping classes', 'sugarcommerce' ),
+				'label'         => __( 'Shipping Classes', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'select',
 				'multiple'      => true,
@@ -333,7 +333,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_product_types'     => [
-				'label'         => __( 'Product types', 'sugarcommerce' ),
+				'label'         => __( 'Product Types', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'select',
 				'multiple'      => true,
@@ -357,7 +357,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_coupon_codes'      => [
-				'label'         => __( 'Coupon code', 'sugarcommerce' ),
+				'label'         => __( 'Coupon Code', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'tags',
 				'placeholder'   => __( 'e.g. STAFF, VIP', 'sugarcommerce' ),
@@ -367,7 +367,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_has_coupon'        => [
-				'label'         => __( 'Has a coupon', 'sugarcommerce' ),
+				'label'         => __( 'Has a Coupon', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether any coupon is applied. Points redeemed with Points and Rewards are not a coupon here.', 'sugarcommerce' ),
@@ -375,7 +375,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_free_shipping_coupon' => [
-				'label'         => __( 'Has a free shipping coupon', 'sugarcommerce' ),
+				'label'         => __( 'Has a Free Shipping Coupon', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether a coupon applied grants free shipping.', 'sugarcommerce' ),
@@ -383,7 +383,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_has_sale_items'    => [
-				'label'         => __( 'Has items on sale', 'sugarcommerce' ),
+				'label'         => __( 'Has Items on Sale', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether any item is on sale.', 'sugarcommerce' ),
@@ -391,7 +391,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_has_backorders'    => [
-				'label'         => __( 'Has items on backorder', 'sugarcommerce' ),
+				'label'         => __( 'Has Items on Backorder', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether any item is out of stock and ordered on backorder.', 'sugarcommerce' ),
@@ -399,7 +399,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_needs_shipping'    => [
-				'label'         => __( 'Has items to ship', 'sugarcommerce' ),
+				'label'         => __( 'Has Items to Ship', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether anything has to be shipped, rather than being virtual or a download.', 'sugarcommerce' ),
@@ -407,7 +407,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_has_virtual' => [
-				'label'         => __( 'Has virtual items', 'sugarcommerce' ),
+				'label'         => __( 'Has Virtual Items', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether any item is virtual: nothing to ship.', 'sugarcommerce' ),
@@ -415,7 +415,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_has_downloads' => [
-				'label'         => __( 'Has downloads', 'sugarcommerce' ),
+				'label'         => __( 'Has Downloads', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether any item comes with files to download.', 'sugarcommerce' ),
@@ -423,7 +423,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_missing_weight' => [
-				'label'         => __( 'Has items without a weight', 'sugarcommerce' ),
+				'label'         => __( 'Has Items Without a Weight', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether an item to be shipped has no weight entered, which leaves weight-based rates and live carrier rates guessing.', 'sugarcommerce' ),
@@ -431,7 +431,7 @@ final class Cart {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_cart_missing_size' => [
-				'label'         => __( 'Has items without a size', 'sugarcommerce' ),
+				'label'         => __( 'Has Items Without a Size', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether an item to be shipped is missing a length, width or height.', 'sugarcommerce' ),

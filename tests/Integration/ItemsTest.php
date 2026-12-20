@@ -66,7 +66,7 @@ final class ItemsTest extends TestCase {
 		$this->assertFalse( Scope::of( [ 'product_cat:10', 'status:on_sale' ] )->matches( $hoodie ), 'Two kinds: both.' );
 		$this->assertTrue( Scope::of( [ 'product_cat:10', 'status:on_sale' ] )->matches( $shirts ) );
 		$this->assertTrue( Scope::of( [ 'class:7' ] )->matches( $mugs ) );
-		$this->assertTrue( Scope::of( [ 'class:0' ] )->matches( $hoodie ), 'No shipping class is a pick of its own.' );
+		$this->assertTrue( Scope::of( [ 'class:0' ] )->matches( $hoodie ), 'No Shipping Class is a pick of its own.' );
 		$this->assertTrue( Scope::of( [ 'product:102' ] )->matches( $mugs ) );
 		$this->assertTrue( Scope::of( [ 'product:301' ] )->matches( $hoodie ), 'A variation by its own id.' );
 		$this->assertTrue( Scope::of( [ 'type:variable' ] )->matches( $hoodie ) );
@@ -139,9 +139,9 @@ final class ItemsTest extends TestCase {
 		$labels = array_column( ItemPicks::options( null, [ "product_cat:{$clothing}", "class:{$bulky}", 'class:0', 'status:on_sale', 'type:simple', 'product:' . $product->get_id(), 'nonsense:1' ] ), 'label', 'value' );
 
 		$this->assertSame( 'Category: Clothing', $labels[ "product_cat:{$clothing}" ] );
-		$this->assertSame( 'Shipping class: Bulky', $labels[ "class:{$bulky}" ] );
-		$this->assertSame( 'Shipping class: None', $labels['class:0'] );
-		$this->assertSame( 'On sale', $labels['status:on_sale'] );
+		$this->assertSame( 'Shipping Class: Bulky', $labels[ "class:{$bulky}" ] );
+		$this->assertSame( 'Shipping Class: None', $labels['class:0'] );
+		$this->assertSame( 'On Sale', $labels['status:on_sale'] );
 		$this->assertSame( 'Type: Simple product', $labels['type:simple'] );
 		$this->assertStringStartsWith( 'Product: Clothes peg', $labels[ 'product:' . $product->get_id() ] );
 		$this->assertArrayNotHasKey( 'nonsense:1', $labels );

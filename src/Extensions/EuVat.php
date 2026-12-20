@@ -27,7 +27,7 @@ use WC_Order;
  * `_billing_vat_number`, or `_vat_number` from older versions.
  *
  * Whether the number checks out is WooCommerce's tax exemption, which the
- * extension sets for a valid number: the Tax exempt condition reads that.
+ * extension sets for a valid number: the Tax Exempt condition reads that.
  *
  * @since 1.0.0
  */

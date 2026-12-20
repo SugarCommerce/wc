@@ -32,11 +32,11 @@ final class Billing {
 	 * @since 1.0.0
 	 */
 	public static function get_all(): array {
-		$group = __( 'Billing address', 'sugarcommerce' );
+		$group = __( 'Billing Address', 'sugarcommerce' );
 
 		return Addresses::get_all( 'billing', $group ) + [
 			'wc_billing_has_company'          => [
-				'label'         => __( 'Has a company name', 'sugarcommerce' ),
+				'label'         => __( 'Has a Company Name', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether the shopper gave a company name: a business buying.', 'sugarcommerce' ),
@@ -44,7 +44,7 @@ final class Billing {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_billing_has_street_number'    => [
-				'label'         => __( 'Has a house number', 'sugarcommerce' ),
+				'label'         => __( 'Has a House Number', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether the billing street has a number in it. Most real addresses do; a made-up one often does not. Some do not, such as a named house, so use it as one signal among others.', 'sugarcommerce' ),
@@ -52,7 +52,7 @@ final class Billing {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_billing_names_identical'      => [
-				'label'         => __( 'First and last name are the same', 'sugarcommerce' ),
+				'label'         => __( 'First and Last Name Are the Same', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether the first and last name are the same word, such as "Test Test": typed by a script more often than a person.', 'sugarcommerce' ),
@@ -60,7 +60,7 @@ final class Billing {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_billing_name_matches_email'   => [
-				'label'         => __( 'Name is in the email', 'sugarcommerce' ),
+				'label'         => __( 'Name Is in the Email', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether the email has the shopper\'s first or last name in it, or their initial and last name. Most people\'s does.', 'sugarcommerce' ),

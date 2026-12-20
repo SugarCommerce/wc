@@ -88,13 +88,13 @@ final class Options {
 	}
 
 	/**
-	 * The shipping classes, and "No shipping class" for items without one.
+	 * The shipping classes, and "No Shipping Class" for items without one.
 	 *
 	 * @return array<int, array{value: string, label: string}>
 	 * @since 1.0.0
 	 */
 	public static function shipping_classes(): array {
-		$classes = [ '0' => __( 'No shipping class', 'sugarcommerce' ) ];
+		$classes = [ '0' => __( 'No Shipping Class', 'sugarcommerce' ) ];
 
 		foreach ( WC()->shipping()->get_shipping_classes() as $class ) {
 			$classes[ (string) $class->term_id ] = (string) $class->name;
@@ -309,10 +309,10 @@ final class Options {
 	public static function volume_units(): array {
 		return self::to_options(
 			[
-				'cm' => __( 'Cubic centimeters (cm³)', 'sugarcommerce' ),
-				'm'  => __( 'Cubic meters (m³)', 'sugarcommerce' ),
-				'in' => __( 'Cubic inches (in³)', 'sugarcommerce' ),
-				'ft' => __( 'Cubic feet (ft³)', 'sugarcommerce' ),
+				'cm' => __( 'Cubic Centimeters (cm³)', 'sugarcommerce' ),
+				'm'  => __( 'Cubic Meters (m³)', 'sugarcommerce' ),
+				'in' => __( 'Cubic Inches (in³)', 'sugarcommerce' ),
+				'ft' => __( 'Cubic Feet (ft³)', 'sugarcommerce' ),
 			]
 		);
 	}
@@ -398,10 +398,10 @@ final class Options {
 	public static function regions(): array {
 		return self::to_options(
 			[
-				'base_country' => __( 'Your shop\'s country', 'sugarcommerce' ),
-				'base_state'   => __( 'Your shop\'s state or county', 'sugarcommerce' ),
+				'base_country' => __( 'Your Shop\'s Country', 'sugarcommerce' ),
+				'base_state'   => __( 'Your Shop\'s State or County', 'sugarcommerce' ),
 				'eu'           => __( 'The EU', 'sugarcommerce' ),
-				'eu_vat'       => __( 'The EU VAT area (the EU and Monaco)', 'sugarcommerce' ),
+				'eu_vat'       => __( 'The EU VAT Area (EU and Monaco)', 'sugarcommerce' ),
 			]
 		);
 	}
@@ -432,11 +432,11 @@ final class Options {
 	public static function subscription_payments(): array {
 		return self::to_options(
 			[
-				'new'             => __( 'A new subscription', 'sugarcommerce' ),
-				'renewal'         => __( 'A renewal', 'sugarcommerce' ),
-				'resubscribe'     => __( 'Coming back to an ended one', 'sugarcommerce' ),
-				'switch'          => __( 'Switching to another', 'sugarcommerce' ),
-				'initial_payment' => __( 'A first payment left unpaid', 'sugarcommerce' ),
+				'new'             => __( 'A New Subscription', 'sugarcommerce' ),
+				'renewal'         => __( 'A Renewal', 'sugarcommerce' ),
+				'resubscribe'     => __( 'Coming Back to an Ended One', 'sugarcommerce' ),
+				'switch'          => __( 'Switching to Another', 'sugarcommerce' ),
+				'initial_payment' => __( 'A First Payment Left Unpaid', 'sugarcommerce' ),
 			]
 		);
 	}
@@ -450,10 +450,10 @@ final class Options {
 	public static function subscription_orders(): array {
 		return self::to_options(
 			[
-				'parent'      => __( 'Started a subscription', 'sugarcommerce' ),
-				'renewal'     => __( 'A renewal', 'sugarcommerce' ),
-				'resubscribe' => __( 'A resubscribe', 'sugarcommerce' ),
-				'switch'      => __( 'A switch', 'sugarcommerce' ),
+				'parent'      => __( 'Started a Subscription', 'sugarcommerce' ),
+				'renewal'     => __( 'A Renewal', 'sugarcommerce' ),
+				'resubscribe' => __( 'A Resubscribe', 'sugarcommerce' ),
+				'switch'      => __( 'A Switch', 'sugarcommerce' ),
 			]
 		);
 	}
@@ -466,15 +466,15 @@ final class Options {
 	 */
 	public static function created_via(): array {
 		$via = [
-			'checkout'  => __( 'Classic checkout', 'sugarcommerce' ),
-			'store-api' => __( 'Block checkout', 'sugarcommerce' ),
-			'admin'     => __( 'Added in the admin', 'sugarcommerce' ),
+			'checkout'  => __( 'Classic Checkout', 'sugarcommerce' ),
+			'store-api' => __( 'Block Checkout', 'sugarcommerce' ),
+			'admin'     => __( 'Added in the Admin', 'sugarcommerce' ),
 			'rest-api'  => __( 'REST API', 'sugarcommerce' ),
 		];
 
 		// WooCommerce Subscriptions makes each renewal order itself.
 		if ( function_exists( 'wcs_is_subscription' ) ) {
-			$via['subscription'] = __( 'A subscription renewal', 'sugarcommerce' );
+			$via['subscription'] = __( 'A Subscription Renewal', 'sugarcommerce' );
 		}
 
 		return self::to_options( $via );

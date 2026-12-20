@@ -266,7 +266,7 @@ final class ExtensionsTest extends TestCase {
 
 		$this->assertSame( 'Seller: Anna\'s Prints', $labels[ "vendor:{$anna}" ] );
 		$this->assertSame( 'Subscriptions', $labels['status:subscription'] );
-		$this->assertSame( 'With add-ons', $labels['status:has_addons'] );
+		$this->assertSame( 'With Add-Ons', $labels['status:has_addons'] );
 	}
 
 	/**

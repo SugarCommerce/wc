@@ -41,7 +41,7 @@ final class SnapshotTest extends TestCase {
 
 	/**
 	 * Only items to be shipped have a shipping class; one without counts
-	 * as "No shipping class", 0.
+	 * as "No Shipping Class", 0.
 	 *
 	 * @return void
 	 */

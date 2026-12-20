@@ -37,7 +37,7 @@ final class Points {
 
 		return [
 			'wc_points_balance'  => [
-				'label'         => __( 'Points balance', 'sugarcommerce' ),
+				'label'         => __( 'Points Balance', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 500', 'sugarcommerce' ),
@@ -48,7 +48,7 @@ final class Points {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_points_redeemed' => [
-				'label'         => __( 'Paid with points', 'sugarcommerce' ),
+				'label'         => __( 'Paid with Points', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 5.00', 'sugarcommerce' ),

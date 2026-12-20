@@ -38,7 +38,7 @@ final class Checkout {
 
 		return [
 			'wc_checkout_payment_method'  => [
-				'label'         => __( 'Payment method', 'sugarcommerce' ),
+				'label'         => __( 'Payment Method', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'select',
 				'multiple'      => true,
@@ -50,7 +50,7 @@ final class Checkout {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_checkout_shipping_method' => [
-				'label'         => __( 'Shipping method', 'sugarcommerce' ),
+				'label'         => __( 'Shipping Method', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'select',
 				'multiple'      => true,
@@ -62,7 +62,7 @@ final class Checkout {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_checkout_vat_exempt'      => [
-				'label'         => __( 'Tax exempt', 'sugarcommerce' ),
+				'label'         => __( 'Tax Exempt', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether the shopper pays no tax on this order, as WooCommerce marks them: the EU VAT Number extension does for a valid VAT number.', 'sugarcommerce' ),
@@ -82,7 +82,7 @@ final class Checkout {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_checkout_cart_age'        => [
-				'label'         => __( 'Time since the first item went in', 'sugarcommerce' ),
+				'label'         => __( 'Time Since the First Item Went In', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number_unit',
 				'units'         => Periods::get_units(),

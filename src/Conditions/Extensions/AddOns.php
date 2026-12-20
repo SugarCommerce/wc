@@ -34,8 +34,8 @@ final class AddOns {
 	public static function get_all(): array {
 		return [
 			'wc_addons_chosen' => [
-				'label'         => __( 'Add-ons chosen', 'sugarcommerce' ),
-				'group'         => __( 'Add-ons', 'sugarcommerce' ),
+				'label'         => __( 'Add-Ons Chosen', 'sugarcommerce' ),
+				'group'         => __( 'Add-Ons', 'sugarcommerce' ),
 				'type'          => 'tags',
 				'placeholder'   => __( 'e.g. Gift wrap, Engraving', 'sugarcommerce' ),
 				'description'   => __( 'The add-ons the shopper filled in or ticked for any item, by the add-on\'s name.', 'sugarcommerce' ),

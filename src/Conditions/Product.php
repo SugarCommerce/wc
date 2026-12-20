@@ -132,7 +132,7 @@ final class Product {
 				'required_args' => $required,
 			],
 			'wc_product_regular_price'      => [
-				'label'         => __( 'Regular price', 'sugarcommerce' ),
+				'label'         => __( 'Regular Price', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 25.00', 'sugarcommerce' ),
@@ -143,7 +143,7 @@ final class Product {
 				'required_args' => $required,
 			],
 			'wc_product_on_sale'            => [
-				'label'         => __( 'Is on sale', 'sugarcommerce' ),
+				'label'         => __( 'Is on Sale', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether the product is on sale now.', 'sugarcommerce' ),
@@ -151,7 +151,7 @@ final class Product {
 				'required_args' => $required,
 			],
 			'wc_product_stock_status'       => [
-				'label'         => __( 'Stock status', 'sugarcommerce' ),
+				'label'         => __( 'Stock Status', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'select',
 				'multiple'      => true,
@@ -163,7 +163,7 @@ final class Product {
 				'required_args' => $required,
 			],
 			'wc_product_stock_quantity'     => [
-				'label'         => __( 'Stock quantity', 'sugarcommerce' ),
+				'label'         => __( 'Stock Quantity', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 5', 'sugarcommerce' ),
@@ -173,7 +173,7 @@ final class Product {
 				'required_args' => $required,
 			],
 			'wc_product_virtual'            => [
-				'label'         => __( 'Is virtual', 'sugarcommerce' ),
+				'label'         => __( 'Is Virtual', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether the product is virtual: nothing to ship.', 'sugarcommerce' ),
@@ -181,7 +181,7 @@ final class Product {
 				'required_args' => $required,
 			],
 			'wc_product_downloadable'       => [
-				'label'         => __( 'Has downloads', 'sugarcommerce' ),
+				'label'         => __( 'Has Downloads', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether the product comes with files to download.', 'sugarcommerce' ),
@@ -189,7 +189,7 @@ final class Product {
 				'required_args' => $required,
 			],
 			'wc_product_shipping_class'     => [
-				'label'         => __( 'Shipping class', 'sugarcommerce' ),
+				'label'         => __( 'Shipping Class', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'select',
 				'multiple'      => true,
@@ -220,7 +220,7 @@ final class Product {
 				'required_args' => $required,
 			],
 			'wc_product_featured'           => [
-				'label'         => __( 'Is featured', 'sugarcommerce' ),
+				'label'         => __( 'Is Featured', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether the product is marked as featured.', 'sugarcommerce' ),
@@ -228,7 +228,7 @@ final class Product {
 				'required_args' => $required,
 			],
 			'wc_product_sold_individually'  => [
-				'label'         => __( 'Is sold one at a time', 'sugarcommerce' ),
+				'label'         => __( 'Is Sold One at a Time', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether only one can be bought per order.', 'sugarcommerce' ),
@@ -236,7 +236,7 @@ final class Product {
 				'required_args' => $required,
 			],
 			'wc_product_tax_class'          => [
-				'label'         => __( 'Tax class', 'sugarcommerce' ),
+				'label'         => __( 'Tax Class', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'select',
 				'multiple'      => true,
@@ -248,7 +248,7 @@ final class Product {
 				'required_args' => $required,
 			],
 			'wc_product_total_sales'        => [
-				'label'         => __( 'Number sold', 'sugarcommerce' ),
+				'label'         => __( 'Number Sold', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 100', 'sugarcommerce' ),
@@ -259,7 +259,7 @@ final class Product {
 				'required_args' => $required,
 			],
 			'wc_product_rating'             => [
-				'label'         => __( 'Average rating', 'sugarcommerce' ),
+				'label'         => __( 'Average Rating', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 4.5', 'sugarcommerce' ),
@@ -271,7 +271,7 @@ final class Product {
 				'required_args' => $required,
 			],
 			'wc_product_review_count'       => [
-				'label'         => __( 'Number of reviews', 'sugarcommerce' ),
+				'label'         => __( 'Number of Reviews', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 10', 'sugarcommerce' ),
@@ -282,7 +282,7 @@ final class Product {
 				'required_args' => $required,
 			],
 			'wc_product_age'                => [
-				'label'         => __( 'Time since it was added', 'sugarcommerce' ),
+				'label'         => __( 'Time Since It Was Added', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number_unit',
 				'units'         => Periods::get_age_units(),

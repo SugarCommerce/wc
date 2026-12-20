@@ -38,11 +38,11 @@ final class Shipping {
 	 * @since 1.0.0
 	 */
 	public static function get_all(): array {
-		$group = __( 'Shipping address', 'sugarcommerce' );
+		$group = __( 'Shipping Address', 'sugarcommerce' );
 
 		return Addresses::get_all( 'shipping', $group ) + [
 			'wc_shipping_zone'             => [
-				'label'         => __( 'Shipping zone', 'sugarcommerce' ),
+				'label'         => __( 'Shipping Zone', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'select',
 				'multiple'      => true,
@@ -60,7 +60,7 @@ final class Shipping {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_shipping_differs_from_billing' => [
-				'label'         => __( 'Ships somewhere other than the billing address', 'sugarcommerce' ),
+				'label'         => __( 'Ships Somewhere Other than the Billing Address', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether the order goes to a different street, town, postcode or country than the billing address. The names on them do not count.', 'sugarcommerce' ),

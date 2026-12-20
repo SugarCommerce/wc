@@ -40,7 +40,7 @@ final class Subscriptions {
 
 		return [
 			'wc_subscriptions_in_cart'       => [
-				'label'         => __( 'Has a subscription', 'sugarcommerce' ),
+				'label'         => __( 'Has a Subscription', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether an item in the cart is a subscription.', 'sugarcommerce' ),
@@ -48,7 +48,7 @@ final class Subscriptions {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_subscriptions_period'        => [
-				'label'         => __( 'Billing period', 'sugarcommerce' ),
+				'label'         => __( 'Billing Period', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'select',
 				'multiple'      => true,
@@ -60,7 +60,7 @@ final class Subscriptions {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_subscriptions_trial'         => [
-				'label'         => __( 'Has a free trial', 'sugarcommerce' ),
+				'label'         => __( 'Has a Free Trial', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether a subscription in the cart starts with a free trial.', 'sugarcommerce' ),
@@ -68,7 +68,7 @@ final class Subscriptions {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_subscriptions_sign_up_fee'   => [
-				'label'         => __( 'Has a sign-up fee', 'sugarcommerce' ),
+				'label'         => __( 'Has a Sign-Up Fee', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Whether a subscription in the cart has a sign-up fee.', 'sugarcommerce' ),
@@ -88,7 +88,7 @@ final class Subscriptions {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_subscriptions_future'        => [
-				'label'         => __( 'Working out a future payment', 'sugarcommerce' ),
+				'label'         => __( 'Working Out a Future Payment', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'boolean',
 				'description'   => __( 'Subscriptions works out each future payment in a cart of its own. Yes there; no for what is paid today. A fee added where this is yes is charged on every renewal.', 'sugarcommerce' ),
@@ -96,7 +96,7 @@ final class Subscriptions {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_subscriptions_active'        => [
-				'label'         => __( 'Active subscriptions', 'sugarcommerce' ),
+				'label'         => __( 'Active Subscriptions', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'number',
 				'placeholder'   => __( 'e.g. 1', 'sugarcommerce' ),
@@ -119,7 +119,7 @@ final class Subscriptions {
 				'required_args' => [ 'cart' ],
 			],
 			'wc_order_subscription'          => [
-				'label'         => __( 'Subscription order', 'sugarcommerce' ),
+				'label'         => __( 'Subscription Order', 'sugarcommerce' ),
 				'group'         => $group,
 				'type'          => 'select',
 				'multiple'      => true,

@@ -18,7 +18,7 @@ use SugarCommerce\WC\Conditions\Conditions;
 
 /**
  * WooCommerce EU VAT Number conditions. Whether the number checks out is
- * the Tax exempt condition: the extension exempts a valid number.
+ * the Tax Exempt condition: the extension exempts a valid number.
  *
  * @since 1.0.0
  */
@@ -33,10 +33,10 @@ final class EuVat {
 	public static function get_all(): array {
 		return [
 			'wc_eu_vat_number_given' => [
-				'label'         => __( 'Gave a VAT number', 'sugarcommerce' ),
+				'label'         => __( 'Gave a VAT Number', 'sugarcommerce' ),
 				'group'         => __( 'EU VAT', 'sugarcommerce' ),
 				'type'          => 'boolean',
-				'description'   => __( 'Whether the shopper typed a VAT number: buying as a business. Whether it checks out is Tax exempt, which EU VAT Number sets for a valid number.', 'sugarcommerce' ),
+				'description'   => __( 'Whether the shopper typed a VAT number: buying as a business. Whether it checks out is Tax Exempt, which EU VAT Number sets for a valid number.', 'sugarcommerce' ),
 				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): bool => '' !== $cart->vat_number ),
 				'required_args' => [ 'cart' ],
 			],
