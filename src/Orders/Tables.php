@@ -24,7 +24,7 @@ use Automattic\WooCommerce\Utilities\OrderUtil;
  * so one query reads either way.
  *
  * Only the facts the counts need: the order's id, type, status, total,
- * account, billing email, IP address and when it was placed.
+ * account, billing email, IP address, where it was made and when.
  *
  * @since 1.0.0
  */
@@ -47,6 +47,15 @@ final class Tables {
 	public const array FAILED = [ 'wc-failed' ];
 
 	/**
+	 * Where the orders made without the shopper come from: WooCommerce
+	 * Subscriptions' renewals, made on a schedule with the subscriber's
+	 * email and IP address.
+	 *
+	 * @since 1.0.0
+	 */
+	public const array UNATTENDED = [ 'subscription' ];
+
+	/**
 	 * The statuses of orders refunded in full.
 	 *
 	 * @since 1.0.0
@@ -56,7 +65,7 @@ final class Tables {
 	/**
 	 * The orders, and an expression for each fact.
 	 *
-	 * @return array{from: string, id: string, type: string, status: string, total: string, customer: string, email: string, ip: string, date: string}
+	 * @return array{from: string, id: string, type: string, status: string, total: string, customer: string, email: string, ip: string, via: string, date: string}
 	 * @since 1.0.0
 	 */
 	public static function orders(): array {
@@ -64,7 +73,7 @@ final class Tables {
 
 		if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
 			return [
-				'from'     => OrdersTableDataStore::get_orders_table_name() . ' o',
+				'from'     => OrdersTableDataStore::get_orders_table_name() . ' o LEFT JOIN ' . OrdersTableDataStore::get_operational_data_table_name() . ' od ON od.order_id = o.id',
 				'id'       => 'o.id',
 				'type'     => 'o.type',
 				'status'   => 'o.status',
@@ -72,6 +81,7 @@ final class Tables {
 				'customer' => 'o.customer_id',
 				'email'    => 'o.billing_email',
 				'ip'       => 'o.ip_address',
+				'via'      => 'od.created_via',
 				'date'     => 'o.date_created_gmt',
 			];
 		}
@@ -87,6 +97,7 @@ final class Tables {
 					$meta( 'm_email', '_billing_email' ),
 					$meta( 'm_total', '_order_total' ),
 					$meta( 'm_ip', '_customer_ip_address' ),
+					$meta( 'm_via', '_created_via' ),
 				]
 			),
 			'id'       => 'o.ID',
@@ -96,6 +107,7 @@ final class Tables {
 			'customer' => 'CAST(m_customer.meta_value AS UNSIGNED)',
 			'email'    => 'm_email.meta_value',
 			'ip'       => 'm_ip.meta_value',
+			'via'      => 'm_via.meta_value',
 			'date'     => 'o.post_date_gmt',
 		];
 	}

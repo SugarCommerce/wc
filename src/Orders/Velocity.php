@@ -22,7 +22,8 @@ use SugarCommerce\Conditions\Conditions as Engine;
  *
  * The conditions ask through their `velocity_{kind}` filters; these answer
  * from WooCommerce's orders, whichever way the shop stores them. An answer
- * already given by an earlier filter stands.
+ * already given by an earlier filter stands. Only orders the shopper placed
+ * count: a renewal made on a schedule is no attempt.
  *
  * @since 1.0.0
  */
@@ -131,6 +132,7 @@ final class Velocity {
 		$o        = Tables::orders();
 		$by       = 'email' === $column ? $o['email'] : $o['ip'];
 		$statuses = Tables::in( 'failed' === $what ? Tables::FAILED : Tables::counted() );
+		$attended = Tables::in( Tables::UNATTENDED );
 		$counted  = match ( $what ) {
 			'distinct_email' => "COUNT(DISTINCT NULLIF({$o['email']}, ''))",
 			'distinct_ip'    => "COUNT(DISTINCT NULLIF({$o['ip']}, ''))",
@@ -138,9 +140,10 @@ final class Velocity {
 		};
 
 		$sql = "SELECT {$counted} FROM {$o['from']}
-			WHERE {$o['type']} = 'shop_order' AND {$o['status']} IN ({$statuses}) AND {$by} = %s AND {$o['date']} >= %s";
+			WHERE {$o['type']} = 'shop_order' AND {$o['status']} IN ({$statuses}) AND COALESCE({$o['via']}, '') NOT IN ({$attended})
+			AND {$by} = %s AND {$o['date']} >= %s";
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the tables and statuses are WooCommerce's own, escaped; the value and the date are placeholders.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the tables, statuses and sources are WooCommerce's own, escaped; the value and the date are placeholders.
 		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $value, self::since( $number, $unit ) ) );
 	}
 
@@ -173,8 +176,9 @@ final class Velocity {
 
 		$o       = Tables::orders();
 		$by      = 'email' === $column ? $o['email'] : $o['ip'];
-		$counted = Tables::in( Tables::counted() );
-		$ids     = implode( ',', $product_ids );
+		$counted  = Tables::in( Tables::counted() );
+		$attended = Tables::in( Tables::UNATTENDED );
+		$ids      = implode( ',', $product_ids );
 		$items   = $wpdb->prefix . 'woocommerce_order_items';
 		$meta    = $wpdb->prefix . 'woocommerce_order_itemmeta';
 
@@ -186,12 +190,13 @@ final class Velocity {
 				AND CAST(im.meta_value AS UNSIGNED) IN ({$ids})
 				AND i.order_id IN (
 					SELECT {$o['id']} FROM {$o['from']}
-					WHERE {$o['type']} = 'shop_order' AND {$o['status']} IN ({$counted}) AND {$by} = %s AND {$o['date']} >= %s
+					WHERE {$o['type']} = 'shop_order' AND {$o['status']} IN ({$counted}) AND COALESCE({$o['via']}, '') NOT IN ({$attended})
+					AND {$by} = %s AND {$o['date']} >= %s
 				)
 				GROUP BY im.meta_value
 			) counts";
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the tables and statuses are WooCommerce's own, escaped; the ids are integers; the value and the date are placeholders.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the tables, statuses and sources are WooCommerce's own, escaped; the ids are integers; the value and the date are placeholders.
 		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $value, self::since( $number, $unit ) ) );
 	}
 

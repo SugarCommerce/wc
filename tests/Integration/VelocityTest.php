@@ -89,6 +89,41 @@ final class VelocityTest extends TestCase {
 	}
 
 	/**
+	 * Renewal orders WooCommerce Subscriptions makes on a schedule carry the
+	 * subscriber's email and IP address, but the shopper placed none of
+	 * them: they are not attempts, and a failed renewal is not a card
+	 * being tested.
+	 *
+	 * @param bool $hpos Whether orders are kept in the order tables.
+	 *
+	 * @return void
+	 */
+	#[DataProvider( 'storages' )]
+	public function test_renewals_made_on_a_schedule_are_not_attempts( bool $hpos ): void {
+		$this->store_orders( $hpos );
+
+		$card = $this->simple();
+
+		foreach ( [ 'processing', 'failed', 'failed' ] as $status ) {
+			$this->order(
+				[
+					'customer_ip_address' => '203.0.113.30',
+					'created_via'         => 'subscription',
+					'status'              => $status,
+				],
+				[ $card ]
+			);
+		}
+
+		$this->order( [ 'customer_ip_address' => '203.0.113.30' ], [ $card ] );
+
+		$this->assertSame( 1, $this->counted( 'orders_by_ip', '203.0.113.30', 'hour' ) );
+		$this->assertSame( 1, $this->counted( 'orders_by_email', 'guest@example.com', 'hour' ) );
+		$this->assertSame( 0, $this->counted( 'failed_orders_by_ip', '203.0.113.30', 'hour' ) );
+		$this->assertSame( 1, $this->counted( 'same_product_orders_by_ip', '203.0.113.30', 'hour', [ $card->get_id() ] ) );
+	}
+
+	/**
 	 * The same product bought again and again: the most orders of any one
 	 * of the cart's products, a variation found by its own id.
 	 *
