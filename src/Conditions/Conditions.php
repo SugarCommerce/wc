@@ -43,6 +43,7 @@ final class Conditions {
 	public static function get_all(): array {
 		return array_merge(
 			Cart::get_all(),
+			Items::get_all(),
 			Shipping::get_all(),
 			Billing::get_all(),
 			Checkout::get_all(),
@@ -55,7 +56,7 @@ final class Conditions {
 	/**
 	 * One group's conditions.
 	 *
-	 * @param string $category `cart`, `shipping`, `billing`, `checkout`, `customer`, `order` or `product`.
+	 * @param string $category `cart`, `items`, `shipping`, `billing`, `checkout`, `customer`, `order` or `product`.
 	 *
 	 * @return array<string, array>
 	 * @since 1.0.0
@@ -63,6 +64,7 @@ final class Conditions {
 	public static function get_by_category( string $category ): array {
 		return match ( strtolower( $category ) ) {
 			'cart'     => Cart::get_all(),
+			'items'    => Items::get_all(),
 			'shipping' => Shipping::get_all(),
 			'billing'  => Billing::get_all(),
 			'checkout' => Checkout::get_all(),

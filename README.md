@@ -30,7 +30,8 @@ from posts, whichever the shop uses.
 ## Features
 
 * Ask about the cart's money: subtotal, after coupons, total, discount, shipping, fees and tax
-* Ask about its items: quantities, products, categories, tags, brands, attribute values, shipping classes, types, sale and backorder items, virtual items and downloads
+* Ask about its items: quantities, products, categories (a sub-category counts for its parent), tags, brands, attribute values, shipping classes, types, sale and backorder items, virtual items and downloads
+* Measure part of the cart: the quantity, spend, weight, share and different products of the items picked by category, tag, brand, attribute value, shipping class, product, type or status -- "weight of the items in Bulky", "every item is a download"
 * Ask about sizes as carriers measure them: total and heaviest weight, chargeable weight with the courier's divisor, volume, each side of the biggest item (so "fits in a box" is three rules), and length plus girth
 * Spot products with no weight or size entered
 * Ask about the shipping and billing addresses: country, state, postcode with wildcards and ranges, city, shipping zone, PO box, a different shipping address, a company, a house number
@@ -112,11 +113,12 @@ SugarCommerce\WC\Orders\Velocity::register();
 
 ## Documentation
 
-* `Conditions\Conditions::get_all()` and `get_by_category()`: `cart`, `shipping`, `billing`, `checkout`, `customer`, `order` and `product`
+* `Conditions\Conditions::get_all()` and `get_by_category()`: `cart`, `items`, `shipping`, `billing`, `checkout`, `customer`, `order` and `product`
+* `Cart\Scope`: which items an `items` rule picked; picks of one kind are alternatives, different kinds narrow it. `Snapshot::within()` keeps only those items
 * `Cart\Reader`: `cart()`, `package()`, `order()` and `order_args()` make a `Cart\Snapshot`; its `args()` are what the conditions read
 * `Cart\Form`: keeps what the shopper typed in the classic checkout on each refresh
 * `Orders\History`: a shopper's orders, counted and added up; `forget()` after placing one
-* `Conditions\Data\Options`: the lists a rule's value is picked from
+* `Conditions\Data\Options`: the lists a rule's value is picked from; `Conditions\Data\ItemPicks` the picks of an `items` rule
 
 ## Requirements
 

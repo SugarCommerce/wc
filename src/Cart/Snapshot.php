@@ -90,6 +90,24 @@ final class Snapshot {
 	) {}
 
 	/**
+	 * The same cart with only the items a rule picked: what "quantity of
+	 * the items in…" measures.
+	 *
+	 * @param Scope $scope The picks.
+	 *
+	 * @return self
+	 * @since 1.0.0
+	 */
+	public function within( Scope $scope ): self {
+		return new self(
+			...array_merge(
+				get_object_vars( $this ),
+				[ 'lines' => array_values( array_filter( $this->lines, [ $scope, 'matches' ] ) ) ]
+			)
+		);
+	}
+
+	/**
 	 * The same cart with other lines going to another address: one
 	 * shipping package of it.
 	 *
