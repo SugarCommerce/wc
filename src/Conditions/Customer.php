@@ -110,7 +110,8 @@ final class Customer {
 				'compare_value' => static function ( array $args ): ?float {
 					$summary = History::summary( $args );
 
-					return null === $summary || 0 === $summary['paid'] ? null : round( $summary['spent'] / $summary['paid'], 2 );
+					// To the shop's decimals, as it shows money: three for dinars, none for yen.
+					return null === $summary || 0 === $summary['paid'] ? null : round( $summary['spent'] / $summary['paid'], wc_get_price_decimals() );
 				},
 				'required_args' => $required,
 			],

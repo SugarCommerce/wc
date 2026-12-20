@@ -243,6 +243,31 @@ final class HistoryTest extends TestCase {
 	}
 
 	/**
+	 * The average order to the shop's own decimals: three for a shop in
+	 * dinars, none for a shop in yen -- as the shop shows money.
+	 *
+	 * @return void
+	 */
+	public function test_the_average_order_is_to_the_shops_decimals(): void {
+		update_option( 'woocommerce_price_num_decimals', 3 );
+
+		$this->order( [ 'total' => '10.001' ] );
+		$this->order( [ 'total' => '10.002' ] );
+		$this->order( [ 'total' => '10.002' ] );
+
+		$guest = [
+			'email'   => 'guest@example.com',
+			'user_id' => 0,
+		];
+
+		$this->assertTrue( $this->judged( $guest, 'wc_customer_average_order', '==', 10.002 ), '30.005 / 3 is 10.002 to three places.' );
+
+		update_option( 'woocommerce_price_num_decimals', 0 );
+
+		$this->assertTrue( $this->judged( $guest, 'wc_customer_average_order', '==', 10 ) );
+	}
+
+	/**
 	 * The customer conditions, judged as a plugin judges them.
 	 *
 	 * @param bool $hpos Whether orders are kept in the order tables.
