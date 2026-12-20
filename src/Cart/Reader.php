@@ -222,6 +222,10 @@ final class Reader {
 	 * the method's instance, so a rule can name one zone's Flat rate or every
 	 * Flat rate.
 	 *
+	 * Only the cart's own packages, which WooCommerce numbers: WooCommerce
+	 * Subscriptions keeps each renewal shipment's choice in the same list
+	 * under a key of its own.
+	 *
 	 * @return string[]
 	 * @since 1.0.0
 	 */
@@ -234,7 +238,7 @@ final class Reader {
 		$ids      = [];
 
 		foreach ( (array) WC()->session->get( 'chosen_shipping_methods', [] ) as $index => $rate_id ) {
-			if ( ! is_string( $rate_id ) || '' === $rate_id ) {
+			if ( ! is_int( $index ) || ! is_string( $rate_id ) || '' === $rate_id ) {
 				continue;
 			}
 

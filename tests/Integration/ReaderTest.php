@@ -131,6 +131,26 @@ final class ReaderTest extends TestCase {
 	}
 
 	/**
+	 * The shipping chosen is the cart's own shipments'. WooCommerce
+	 * Subscriptions keeps each renewal shipment's choice in the same list,
+	 * under its own key, and that choice is not this checkout's.
+	 *
+	 * @return void
+	 */
+	public function test_a_renewal_shipments_choice_is_not_the_carts(): void {
+		WC()->session->set(
+			'chosen_shipping_methods',
+			[
+				0                      => 'flat_rate:7',
+				'1'                    => 'local_pickup:9',
+				'2027_01_20_monthly_0' => 'free_shipping:8',
+			]
+		);
+
+		$this->assertSame( [ 'flat_rate:7', 'flat_rate', 'local_pickup:9', 'local_pickup' ], Reader::cart()->shipping_methods );
+	}
+
+	/**
 	 * A package has its own items and address, the cart's other answers.
 	 *
 	 * @return void
