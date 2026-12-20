@@ -131,6 +131,11 @@ final class ConditionsTest extends TestCase {
 		$this->assertTrue( $this->judged( $london, 'wc_shipping_postcode', 'none_exact', [ 'E1*' ] ) );
 		$this->assertTrue( $this->judged( $zip, 'wc_shipping_postcode', 'any_exact', [ '90210...90299' ] ) );
 		$this->assertFalse( $this->judged( $zip, 'wc_shipping_postcode', 'any_exact', [ '90300...90399' ] ) );
+
+		// A range typed with the one-character ellipsis, as a phone or a
+		// word processor writes "...": WooCommerce's zones read it as "...".
+		$this->assertTrue( $this->judged( $zip, 'wc_shipping_postcode', 'any_exact', [ "90210\u{2026}90299" ] ) );
+		$this->assertFalse( $this->judged( $zip, 'wc_shipping_postcode', 'any_exact', [ "90300\u{2026}90399" ] ) );
 	}
 
 	/**

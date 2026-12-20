@@ -112,7 +112,7 @@ final class Location {
 		foreach ( $written as $index => $pattern ) {
 			$objects[] = (object) [
 				'id'    => $index,
-				'value' => implode( '...', array_map( 'wc_normalize_postcode', explode( '...', $pattern ) ) ),
+				'value' => self::pattern( $pattern ),
 			];
 		}
 
@@ -123,5 +123,22 @@ final class Location {
 		}
 
 		return $postcode;
+	}
+
+	/**
+	 * A postcode, wildcard or range as written in a rule, read as
+	 * WooCommerce's shipping zones read one: the one-character ellipsis is
+	 * "..." (WC_Shipping_Zone::add_location()), and each end of a range is
+	 * normalised as a postcode, so "sw1a 1aa" is "SW1A1AA".
+	 *
+	 * @param string $pattern The postcode, wildcard or range.
+	 *
+	 * @return string
+	 * @since 1.0.0
+	 */
+	private static function pattern( string $pattern ): string {
+		$pattern = str_replace( "\u{2026}", '...', $pattern );
+
+		return implode( '...', array_map( 'wc_normalize_postcode', explode( '...', $pattern ) ) );
 	}
 }
