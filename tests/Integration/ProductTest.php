@@ -108,6 +108,20 @@ final class ProductTest extends TestCase {
 	}
 
 	/**
+	 * A product in a sub-category answers for the parent category too.
+	 *
+	 * @return void
+	 */
+	public function test_a_sub_category_counts_its_parent(): void {
+		$clothing = self::factory()->term->create( [ 'taxonomy' => 'product_cat' ] );
+		$shirts   = self::factory()->term->create( [ 'taxonomy' => 'product_cat', 'parent' => $clothing ] );
+		$product  = $this->simple();
+		wp_set_object_terms( $product->get_id(), [ $shirts ], 'product_cat' );
+
+		$this->assertTrue( $this->judged( wc_get_product( $product->get_id() ), 'wc_product_categories', 'any', [ (string) $clothing ] ) );
+	}
+
+	/**
 	 * A variation: its own price and attribute values, its product's
 	 * categories and type, and found by its product's id.
 	 *

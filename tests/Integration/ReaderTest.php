@@ -266,6 +266,35 @@ final class ReaderTest extends TestCase {
 	}
 
 	/**
+	 * A product in a sub-category is in its parent too, as WooCommerce's
+	 * coupons count it; nested brands the same. A flat taxonomy has no
+	 * parents to add.
+	 *
+	 * @return void
+	 */
+	public function test_a_sub_category_counts_its_parents(): void {
+		$clothing = self::factory()->term->create( [ 'taxonomy' => 'product_cat' ] );
+		$tops     = self::factory()->term->create( [ 'taxonomy' => 'product_cat', 'parent' => $clothing ] );
+		$shirts   = self::factory()->term->create( [ 'taxonomy' => 'product_cat', 'parent' => $tops ] );
+		$maker    = self::factory()->term->create( [ 'taxonomy' => 'product_brand' ] );
+		$range    = self::factory()->term->create( [ 'taxonomy' => 'product_brand', 'parent' => $maker ] );
+		$tag      = self::factory()->term->create( [ 'taxonomy' => 'product_tag' ] );
+
+		$shirt = $this->simple();
+		wp_set_object_terms( $shirt->get_id(), [ $shirts ], 'product_cat' );
+		wp_set_object_terms( $shirt->get_id(), [ $range ], 'product_brand' );
+		wp_set_object_terms( $shirt->get_id(), [ $tag ], 'product_tag' );
+
+		WC()->cart->add_to_cart( $shirt->get_id() );
+
+		$line = array_values( Reader::cart()->lines )[0];
+
+		$this->assertEqualsCanonicalizing( [ $shirts, $tops, $clothing ], $line->category_ids );
+		$this->assertEqualsCanonicalizing( [ $range, $maker ], $line->brand_ids );
+		$this->assertSame( [ $tag ], $line->tag_ids );
+	}
+
+	/**
 	 * The cart's totals as WooCommerce adds them up, read with tax when the
 	 * cart shows prices with tax; a free shipping coupon and a fee.
 	 *

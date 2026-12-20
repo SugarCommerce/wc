@@ -78,7 +78,7 @@ final class Product {
 				'taxonomy'      => 'product_cat',
 				'multiple'      => true,
 				'placeholder'   => __( 'Search categories...', 'sugarcommerce' ),
-				'description'   => __( 'The categories the product is in.', 'sugarcommerce' ),
+				'description'   => __( 'The categories the product is in, and their parents.', 'sugarcommerce' ),
 				'operators'     => Operators::collection(),
 				'compare_value' => Conditions::reading_product( static fn( WC_Product $product ): array => self::terms( $product, 'product_cat' ) ),
 				'required_args' => $required,
@@ -341,6 +341,6 @@ final class Product {
 	 * @since 1.0.0
 	 */
 	private static function terms( WC_Product $product, string $taxonomy ): array {
-		return array_map( 'intval', wc_get_product_term_ids( self::parent_id( $product ), $taxonomy ) );
+		return Lines::terms( self::parent_id( $product ), $taxonomy );
 	}
 }

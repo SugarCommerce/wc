@@ -172,16 +172,28 @@ final class Lines {
 	}
 
 	/**
-	 * A product's terms in one taxonomy, from memory.
+	 * A product's terms in one taxonomy, from memory. In a nested one --
+	 * categories, brands -- each term's parents too: a product in Shirts is
+	 * in Clothing, as WooCommerce's coupons count it.
 	 *
-	 * @param int    $product_id The product.
+	 * @param int    $product_id The product (not a variation).
 	 * @param string $taxonomy   The taxonomy.
 	 *
 	 * @return int[]
 	 * @since 1.0.0
 	 */
-	private static function terms( int $product_id, string $taxonomy ): array {
-		return array_map( 'intval', wc_get_product_term_ids( $product_id, $taxonomy ) );
+	public static function terms( int $product_id, string $taxonomy ): array {
+		$ids = array_map( 'intval', wc_get_product_term_ids( $product_id, $taxonomy ) );
+
+		if ( [] === $ids || ! is_taxonomy_hierarchical( $taxonomy ) ) {
+			return $ids;
+		}
+
+		foreach ( $ids as $id ) {
+			array_push( $ids, ...array_map( 'intval', get_ancestors( $id, $taxonomy, 'taxonomy' ) ) );
+		}
+
+		return array_values( array_unique( $ids ) );
 	}
 
 	/**
