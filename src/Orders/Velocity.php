@@ -14,6 +14,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\WC\Orders;
 
 use SugarCommerce\Conditions\Conditions as Engine;
+use SugarCommerce\Sanitize\Cast;
 
 /**
  * WooCommerce's answers to sugarcommerce/conditions' velocity conditions:
@@ -164,7 +165,7 @@ final class Velocity {
 		global $wpdb;
 
 		$value       = 'email' === $column ? strtolower( trim( $value ) ) : trim( $value );
-		$product_ids = array_values( array_filter( array_map( 'intval', $product_ids ) ) );
+		$product_ids = Cast::ids( $product_ids );
 
 		if ( '' === $value ) {
 			return null;

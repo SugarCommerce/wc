@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\WC\Extensions;
 
+use SugarCommerce\Sanitize\Cast;
 use WC_Order;
 use WC_Order_Item_Product;
 use WC_Product;
@@ -153,7 +154,7 @@ final class Subscriptions {
 
 		self::$customers[ $user_id ] = [
 			'active'   => $active,
-			'products' => array_values( array_unique( array_filter( $products ) ) ),
+			'products' => Cast::ids( $products ),
 		];
 
 		return self::$customers[ $user_id ];

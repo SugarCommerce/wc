@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\WC\Conditions\Data;
 
+use SugarCommerce\Sanitize\Cast;
 use SugarCommerce\WC\Orders\Tables;
 use WC_Data_Store;
 use WC_Payment_Gateway;
@@ -194,14 +195,14 @@ final class Options {
 	 */
 	public static function products( ?string $search, ?array $ids ): array {
 		if ( null !== $ids ) {
-			$found = array_values( array_filter( array_map( 'absint', $ids ) ) );
+			$found = Cast::ids( $ids );
 		} else {
 			$found = (array) WC_Data_Store::load( 'product' )->search_products( wc_clean( (string) $search ), '', true, false, self::SEARCH_LIMIT );
 		}
 
 		$options = [];
 
-		foreach ( array_filter( array_map( 'wc_get_product', array_filter( array_map( 'absint', $found ) ) ) ) as $product ) {
+		foreach ( array_filter( array_map( 'wc_get_product', Cast::ids( $found ) ) ) as $product ) {
 			if ( $product instanceof WC_Product ) {
 				$options[] = [
 					'value' => (string) $product->get_id(),
@@ -280,7 +281,7 @@ final class Options {
 		];
 
 		if ( null !== $ids ) {
-			$query['include'] = array_values( array_filter( array_map( 'absint', $ids ) ) ) ?: [ 0 ];
+			$query['include'] = Cast::ids( $ids ) ?: [ 0 ];
 		} else {
 			$query['search'] = wc_clean( (string) $search );
 		}

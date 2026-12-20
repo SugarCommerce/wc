@@ -69,6 +69,22 @@ final class OptionsTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * A saved id that is not one -- "-7", "7abc" -- names nothing. absint()
+	 * read both as 7: a product or value nobody picked.
+	 *
+	 * @return void
+	 */
+	public function test_a_saved_id_that_is_not_one_names_nothing(): void {
+		$id   = $this->simple()->get_id();
+		$size = $this->attribute( 'Size', [ 'Small' ] );
+		$term = $size['terms']['small'];
+
+		$this->assertSame( [], Options::products( null, [ "-{$id}", "{$id}abc" ] ) );
+		$this->assertSame( [], Options::attributes( null, [ "-{$term}", "{$term}abc" ] ) );
+		$this->assertCount( 1, Options::attributes( null, [ (string) $term ] ), 'A real id still names its value.' );
+	}
+
 	public function test_shipping_zones_methods_and_classes(): void {
 		$zone = new WC_Shipping_Zone();
 		$zone->set_zone_name( 'Europe' );
