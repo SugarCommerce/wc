@@ -17,6 +17,7 @@ use SugarCommerce\Conditions\Helpers\DateTime;
 use SugarCommerce\Conditions\Helpers\Velocity as Window;
 use SugarCommerce\Conditions\Operators;
 use SugarCommerce\Conditions\Options\Periods;
+use SugarCommerce\WC\Cart\Snapshot;
 use SugarCommerce\WC\Conditions\Data\Options;
 use SugarCommerce\WC\Orders\History;
 
@@ -47,6 +48,24 @@ final class Customer {
 		$required = [ 'email' ];
 
 		return [
+			'wc_customer_email'            => [
+				'label'         => __( 'Email', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'email',
+				'placeholder'   => __( 'e.g. anna@example.com, @example.com, .edu', 'sugarcommerce' ),
+				'description'   => __( 'The email the shopper gave: a whole address, @ and a domain for everyone there, or an ending such as .edu. Anyone can type any address, so to give something only to certain people use Account email.', 'sugarcommerce' ),
+				'compare_value' => static fn( array $args ): ?string => is_string( $args['email'] ?? null ) ? $args['email'] : null,
+				'required_args' => $required,
+			],
+			'wc_customer_account_email'    => [
+				'label'         => __( 'Account email', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'email',
+				'placeholder'   => __( 'e.g. anna@example.com, @example.com, .edu', 'sugarcommerce' ),
+				'description'   => __( 'The email of the account the shopper is signed in to, which typing at the checkout cannot change. A guest has none, so matches nothing.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): string => $cart->account_email ),
+				'required_args' => $required,
+			],
 			'wc_customer_order_count'      => [
 				'label'         => __( 'Orders placed before', 'sugarcommerce' ),
 				'group'         => $group,

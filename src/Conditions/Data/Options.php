@@ -380,20 +380,52 @@ final class Options {
 	}
 
 	/**
+	 * The continents, as WooCommerce groups countries.
+	 *
+	 * @return array<int, array{value: string, label: string}>
+	 * @since 1.0.0
+	 */
+	public static function continents(): array {
+		return self::to_options( wp_list_pluck( WC()->countries->get_continents(), 'name' ) );
+	}
+
+	/**
+	 * The regions an address can be in.
+	 *
+	 * @return array<int, array{value: string, label: string}>
+	 * @since 1.0.0
+	 */
+	public static function regions(): array {
+		return self::to_options(
+			[
+				'base_country' => __( 'Your shop\'s country', 'sugarcommerce' ),
+				'base_state'   => __( 'Your shop\'s state or county', 'sugarcommerce' ),
+				'eu'           => __( 'The EU', 'sugarcommerce' ),
+				'eu_vat'       => __( 'The EU VAT area (the EU and Monaco)', 'sugarcommerce' ),
+			]
+		);
+	}
+
+	/**
 	 * Where an order can come from.
 	 *
 	 * @return array<int, array{value: string, label: string}>
 	 * @since 1.0.0
 	 */
 	public static function created_via(): array {
-		return self::to_options(
-			[
-				'checkout'  => __( 'Classic checkout', 'sugarcommerce' ),
-				'store-api' => __( 'Block checkout', 'sugarcommerce' ),
-				'admin'     => __( 'Added in the admin', 'sugarcommerce' ),
-				'rest-api'  => __( 'REST API', 'sugarcommerce' ),
-			]
-		);
+		$via = [
+			'checkout'  => __( 'Classic checkout', 'sugarcommerce' ),
+			'store-api' => __( 'Block checkout', 'sugarcommerce' ),
+			'admin'     => __( 'Added in the admin', 'sugarcommerce' ),
+			'rest-api'  => __( 'REST API', 'sugarcommerce' ),
+		];
+
+		// WooCommerce Subscriptions makes each renewal order itself.
+		if ( function_exists( 'wcs_is_subscription' ) ) {
+			$via['subscription'] = __( 'A subscription renewal', 'sugarcommerce' );
+		}
+
+		return self::to_options( $via );
 	}
 
 	/**

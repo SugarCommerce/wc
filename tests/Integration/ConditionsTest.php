@@ -393,6 +393,75 @@ final class ConditionsTest extends TestCase {
 	}
 
 	/**
+	 * Continents and regions: the shop's own country and state, the EU and
+	 * the EU VAT area, which adds Monaco.
+	 *
+	 * @return void
+	 */
+	public function test_continents_and_regions(): void {
+		update_option( 'woocommerce_default_country', 'US:CA' );
+
+		$france    = $this->going_to( new Address( 'FR' ) );
+		$monaco    = $this->going_to( new Address( 'MC' ) );
+		$texas     = $this->going_to( new Address( 'US', 'TX' ) );
+		$home      = $this->going_to( new Address( 'US', 'CA' ) );
+		$no_where  = new Snapshot( [ new Line() ] );
+
+		$this->assertTrue( $this->judged( $france, 'wc_shipping_continent', 'any', [ 'EU' ] ) );
+		$this->assertTrue( $this->judged( $texas, 'wc_billing_continent', 'any', [ 'NA' ] ) );
+		$this->assertTrue( $this->judged( $france, 'wc_shipping_region', 'any', [ 'eu' ] ) );
+		$this->assertTrue( $this->judged( $monaco, 'wc_shipping_region', 'none', [ 'eu' ] ) );
+		$this->assertTrue( $this->judged( $monaco, 'wc_shipping_region', 'any', [ 'eu_vat' ] ) );
+		$this->assertTrue( $this->judged( $texas, 'wc_shipping_region', 'any', [ 'base_country' ] ) );
+		$this->assertTrue( $this->judged( $texas, 'wc_shipping_region', 'none', [ 'base_state' ] ) );
+		$this->assertTrue( $this->judged( $home, 'wc_shipping_region', 'any', [ 'base_state' ] ) );
+		$this->assertFalse( $this->judged( $no_where, 'wc_shipping_region', 'none', [ 'eu' ] ), 'No country yet: not judged either way.' );
+	}
+
+	/**
+	 * The most of one item, the dearest item, coupon codes matched as
+	 * written, tax exemption and the currency.
+	 *
+	 * @return void
+	 */
+	public function test_items_codes_tax_and_currency(): void {
+		$cart = new Snapshot(
+			[
+				new Line( quantity: 10, subtotal: 50, subtotal_tax: 10 ),
+				new Line( quantity: 2, subtotal: 300, subtotal_tax: 60 ),
+			],
+			tax_inclusive: true,
+			coupons: [ 'staff-anna', 'summer' ],
+			vat_exempt: true,
+			currency: 'EUR'
+		);
+
+		$this->assertTrue( $this->judged( $cart, 'wc_cart_largest_quantity', '==', 10 ) );
+		$this->assertTrue( $this->judged( $cart, 'wc_cart_dearest_item', '==', 180 ) );
+		$this->assertTrue( $this->judged( $cart, 'wc_cart_coupon_codes', 'any_starts', [ 'STAFF' ] ) );
+		$this->assertTrue( $this->judged( $cart, 'wc_cart_coupon_codes', 'none_starts', [ 'VIP' ] ) );
+		$this->assertTrue( $this->judged( $cart, 'wc_checkout_vat_exempt', 'yes', null ) );
+		$this->assertTrue( $this->judged( $cart, 'wc_checkout_currency', 'any', [ 'EUR' ] ) );
+		$this->assertFalse( $this->judged( new Snapshot( [ new Line() ] ), 'wc_checkout_currency', 'none', [ 'EUR' ] ), 'No currency known.' );
+	}
+
+	/**
+	 * The email typed and the account's own: only a signed-in account
+	 * has one, and a guest's matches nothing.
+	 *
+	 * @return void
+	 */
+	public function test_the_email_typed_and_the_accounts(): void {
+		$member = new Snapshot( [ new Line() ], email: 'typed@staff.example', user_id: 7, account_email: 'anna@staff.example' );
+		$guest  = new Snapshot( [ new Line() ], email: 'boss@staff.example' );
+
+		$this->assertTrue( $this->judged( $guest, 'wc_customer_email', 'email_match', [ '@staff.example' ] ) );
+		$this->assertTrue( $this->judged( $member, 'wc_customer_account_email', 'email_match', [ '@staff.example' ] ) );
+		$this->assertFalse( $this->judged( $guest, 'wc_customer_account_email', 'email_match', [ '@staff.example' ] ), 'Typing an address is not signing in.' );
+		$this->assertTrue( $this->judged( $guest, 'wc_customer_account_email', 'email_not_match', [ '@staff.example' ] ) );
+	}
+
+	/**
 	 * A cart going somewhere.
 	 *
 	 * @param Address $address Where.

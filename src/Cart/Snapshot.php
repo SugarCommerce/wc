@@ -60,6 +60,9 @@ final class Snapshot {
 	 * @param int      $started              When the first item went in, a Unix time; 0 when not known.
 	 * @param string   $ip                   The shopper's IP address, as WooCommerce records it on an order.
 	 * @param string   $ip_country           The country of that address, two letters; '' when not known.
+	 * @param string   $account_email        The signed-in account's email, which typing cannot change; '' for a guest.
+	 * @param bool     $vat_exempt           Whether the shopper pays no tax, as WooCommerce marks them.
+	 * @param string   $currency             The currency the cart or order is in; '' when not known.
 	 *
 	 * @since 1.0.0
 	 */
@@ -87,6 +90,9 @@ final class Snapshot {
 		public readonly int $started = 0,
 		public readonly string $ip = '',
 		public readonly string $ip_country = '',
+		public readonly string $account_email = '',
+		public readonly bool $vat_exempt = false,
+		public readonly string $currency = '',
 	) {}
 
 	/**
@@ -205,6 +211,26 @@ final class Snapshot {
 	 */
 	public function discount(): float {
 		return $this->taxed( $this->discount_total, $this->discount_tax );
+	}
+
+	/**
+	 * The most of one item in the cart: a line's quantity.
+	 *
+	 * @return int 0 without any.
+	 * @since 1.0.0
+	 */
+	public function largest_quantity(): int {
+		return (int) $this->most( static fn( Line $line ): float => $line->quantity );
+	}
+
+	/**
+	 * The dearest item's price, for one, before coupons.
+	 *
+	 * @return float 0 without any.
+	 * @since 1.0.0
+	 */
+	public function dearest_item(): float {
+		return $this->most( fn( Line $line ): float => $line->quantity > 0 ? $this->taxed( $line->subtotal, $line->subtotal_tax ) / $line->quantity : 0.0 );
 	}
 
 	/**

@@ -14,6 +14,7 @@ use SugarCommerce\WC\Cart\Line;
 use SugarCommerce\WC\Cart\Reader;
 use WC_Cart;
 use WC_Coupon;
+use WC_Customer;
 use WC_Order_Item_Fee;
 use WC_Order_Item_Shipping;
 use WC_Tax;
@@ -348,6 +349,93 @@ final class ReaderTest extends TestCase {
 		$this->assertEqualsWithDelta( 19.0, $cart->tax_total, 0.001 );
 		$this->assertEqualsWithDelta( 114.0, $cart->total, 0.001 );
 		$this->assertTrue( $cart->free_shipping_coupon );
+	}
+
+	/**
+	 * Points redeemed with Points and Rewards go in as a coupon of its own:
+	 * paying with points, not a coupon the shop handed out. Neither a cart
+	 * nor an order counts it, or what it took off.
+	 *
+	 * @return void
+	 */
+	public function test_points_redeemed_are_not_a_coupon(): void {
+		foreach ( [ 'save10' => 10, 'wc_points_redemption_1_2026_12_20_10_00' => 5 ] as $code => $amount ) {
+			$coupon = new WC_Coupon();
+			$coupon->set_props(
+				[
+					'code'          => $code,
+					'discount_type' => 'fixed_cart',
+					'amount'        => $amount,
+				]
+			);
+			$coupon->save();
+		}
+
+		$product = $this->simple( [ 'regular_price' => '100' ] );
+
+		WC()->cart->add_to_cart( $product->get_id() );
+		WC()->cart->apply_coupon( 'save10' );
+		WC()->cart->apply_coupon( 'wc_points_redemption_1_2026_12_20_10_00' );
+		WC()->cart->calculate_totals();
+
+		$cart = Reader::cart();
+
+		$this->assertEqualsWithDelta( 15.0, (float) WC()->cart->get_discount_total(), 0.001, 'Both took their part off.' );
+		$this->assertSame( [ 'save10' ], $cart->coupons );
+		$this->assertEqualsWithDelta( 10.0, $cart->discount(), 0.001 );
+
+		$order = $this->order( [], [ $product ] );
+		$order->apply_coupon( new WC_Coupon( 'save10' ) );
+		$order->apply_coupon( new WC_Coupon( 'wc_points_redemption_1_2026_12_20_10_00' ) );
+		$order->save();
+
+		$placed = Reader::order( wc_get_order( $order->get_id() ) );
+
+		$this->assertSame( [ 'save10' ], $placed->coupons );
+		$this->assertEqualsWithDelta( 10.0, $placed->discount(), 0.001 );
+	}
+
+	/**
+	 * Whether the shopper pays tax, the currency and the account's own
+	 * email, for a cart and for an order.
+	 *
+	 * @return void
+	 */
+	public function test_tax_exemption_currency_and_the_account_email(): void {
+		$user_id = self::factory()->user->create( [ 'user_email' => 'Anna@Example.com' ] );
+
+		WC()->customer = new WC_Customer( $user_id, true );
+		WC()->customer->set_billing_email( 'typed@example.org' );
+		WC()->customer->set_is_vat_exempt( true );
+
+		$currency = static fn(): string => 'EUR';
+		add_filter( 'woocommerce_currency', $currency );
+
+		$cart = Reader::cart();
+
+		remove_filter( 'woocommerce_currency', $currency );
+
+		$this->assertTrue( $cart->vat_exempt );
+		$this->assertSame( 'EUR', $cart->currency );
+		$this->assertSame( 'typed@example.org', $cart->email );
+		$this->assertSame( 'anna@example.com', $cart->account_email );
+
+		$order = $this->order(
+			[
+				'customer_id' => $user_id,
+				'currency'    => 'GBP',
+			]
+		);
+		$order->update_meta_data( 'is_vat_exempt', 'yes' );
+		$order->save();
+
+		$placed = Reader::order( wc_get_order( $order->get_id() ) );
+
+		$this->assertTrue( $placed->vat_exempt );
+		$this->assertSame( 'GBP', $placed->currency );
+		$this->assertSame( 'anna@example.com', $placed->account_email );
+		$this->assertSame( '', Reader::order( $this->order() )->account_email, 'A guest has no account.' );
+		$this->assertFalse( Reader::order( $this->order() )->vat_exempt );
 	}
 
 	/**

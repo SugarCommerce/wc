@@ -29,13 +29,15 @@ from posts, whichever the shop uses.
 
 ## Features
 
-* Ask about the cart's money: subtotal, after coupons, total, discount, shipping, fees and tax
-* Ask about its items: quantities, products, categories (a sub-category counts for its parent), tags, brands, attribute values, shipping classes, types, sale and backorder items, virtual items and downloads
+* Ask about the cart's money: subtotal, after coupons, total, discount, shipping, fees, tax and the dearest item
+* Ask about coupons by name or as written ("starts with STAFF"); points redeemed with Points and Rewards are not a coupon
+* Ask about its items: quantities and the most of one item, products, categories (a sub-category counts for its parent), tags, brands, attribute values, shipping classes, types, sale and backorder items, virtual items and downloads
 * Measure part of the cart: the quantity, spend, weight, share and different products of the items picked by category, tag, brand, attribute value, shipping class, product, type or status -- "weight of the items in Bulky", "every item is a download"
 * Ask about sizes as carriers measure them: total and heaviest weight, chargeable weight with the courier's divisor, volume, each side of the biggest item (so "fits in a box" is three rules), and length plus girth
 * Spot products with no weight or size entered
-* Ask about the shipping and billing addresses: country, state, postcode with wildcards and ranges, city, shipping zone, PO box, a different shipping address, a company, a house number
-* Ask about the checkout: the payment and shipping methods chosen, and how long since the first item went in
+* Ask about the shipping and billing addresses: country, continent, state, postcode with wildcards and ranges, city, shipping zone, PO box, a different shipping address, a company, a house number, and whether it is in the shop's own country or state, the EU or the EU VAT area
+* Ask about the checkout: the payment and shipping methods chosen, tax exemption, the currency, and how long since the first item went in
+* Ask about the shopper's email as typed, or the signed-in account's, which typing cannot change
 * Ask about the shopper's history: orders, paid orders, spend, average order, time since the last order, recent orders and spend, products and categories bought, refunds and failed payments
 * Ask about a placed order (status, paid, where it was placed, currency, note, refunds, age) and judge every cart condition against it
 * Ask about one product: price, stock, sale, weight, featured, sales, rating, reviews, age and its terms

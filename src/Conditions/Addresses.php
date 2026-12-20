@@ -60,6 +60,30 @@ final class Addresses {
 				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): ?string => $known( $address( $cart ) ) ? $address( $cart )->country : null ),
 				'required_args' => $required,
 			],
+			"wc_{$type}_continent" => [
+				'label'         => __( 'Continent', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'select',
+				'multiple'      => true,
+				'placeholder'   => __( 'Select continents...', 'sugarcommerce' ),
+				'description'   => $words['continent'],
+				'options'       => static fn(): array => Options::continents(),
+				'operators'     => Operators::collection_any_none(),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): ?string => $known( $address( $cart ) ) ? WC()->countries->get_continent_code_for_country( $address( $cart )->country ) : null ),
+				'required_args' => $required,
+			],
+			"wc_{$type}_region"   => [
+				'label'         => __( 'Region', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'select',
+				'multiple'      => true,
+				'placeholder'   => __( 'Select regions...', 'sugarcommerce' ),
+				'description'   => $words['region'],
+				'options'       => static fn(): array => Options::regions(),
+				'operators'     => Operators::collection_any_none(),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): ?array => $known( $address( $cart ) ) ? Location::regions( $address( $cart ) ) : null ),
+				'required_args' => $required,
+			],
 			"wc_{$type}_state"    => [
 				'label'         => __( 'State or county', 'sugarcommerce' ),
 				'group'         => $group,
@@ -114,7 +138,9 @@ final class Addresses {
 	private static function words( string $type ): array {
 		if ( 'billing' === $type ) {
 			return [
-				'country'  => __( 'The billing address\'s country.', 'sugarcommerce' ),
+				'country'   => __( 'The billing address\'s country.', 'sugarcommerce' ),
+				'continent' => __( 'The continent of the billing address\'s country, as WooCommerce groups them.', 'sugarcommerce' ),
+				'region'    => __( 'Whether the billing address is in your shop\'s own country or state, the EU, or the EU VAT area (the EU and Monaco).', 'sugarcommerce' ),
 				'state'    => __( 'The billing address\'s state, county or region, for countries WooCommerce lists them for.', 'sugarcommerce' ),
 				'postcode' => __( 'The billing address\'s postcode. Write them as shipping zones take them: * for any ending (SW1*), and ... between two for a range (90210...90299).', 'sugarcommerce' ),
 				'city'     => __( 'The billing address\'s town or city, as the shopper typed it.', 'sugarcommerce' ),
@@ -123,7 +149,9 @@ final class Addresses {
 		}
 
 		return [
-			'country'  => __( 'The country the order is shipped to.', 'sugarcommerce' ),
+			'country'   => __( 'The country the order is shipped to.', 'sugarcommerce' ),
+			'continent' => __( 'The continent the order is shipped to, as WooCommerce groups countries.', 'sugarcommerce' ),
+			'region'    => __( 'Whether the order is shipped within your shop\'s own country or state, the EU, or the EU VAT area (the EU and Monaco).', 'sugarcommerce' ),
 			'state'    => __( 'The state, county or region the order is shipped to, for countries WooCommerce lists them for.', 'sugarcommerce' ),
 			'postcode' => __( 'The postcode the order is shipped to. Write them as shipping zones take them: * for any ending (SW1*), and ... between two for a range (90210...90299).', 'sugarcommerce' ),
 			'city'     => __( 'The town or city the order is shipped to, as the shopper typed it.', 'sugarcommerce' ),

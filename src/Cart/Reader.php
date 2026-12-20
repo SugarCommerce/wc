@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\WC\Cart;
 
+use SugarCommerce\WC\Extensions\Points;
 use WC_Cart;
 use WC_Coupon;
 use WC_Customer;
@@ -57,6 +58,8 @@ final class Reader {
 			$customer = new WC_Customer();
 		}
 
+		[ $points, $points_tax ] = self::points_off( $cart->get_coupon_discount_totals(), $cart->get_coupon_discount_tax_totals() );
+
 		return new Snapshot(
 			lines: Lines::from_cart( $cart->get_cart() ),
 			tax_inclusive: (bool) $cart->display_prices_including_tax(),
@@ -64,14 +67,14 @@ final class Reader {
 			dimension_unit: self::dimension_unit(),
 			shipping: self::address( $customer, 'shipping' ),
 			billing: self::address( $customer, 'billing' ),
-			coupons: array_values( array_map( 'strval', $cart->get_applied_coupons() ) ),
+			coupons: self::shop_coupons( $cart->get_applied_coupons() ),
 			shipping_methods: self::chosen_shipping(),
 			payment_method: self::chosen_payment(),
 			email: self::email( (string) $customer->get_billing_email(), $customer->get_id() > 0 ? (string) $customer->get_email() : '' ),
 			user_id: (int) $customer->get_id(),
 			total: (float) $cart->get_total( 'edit' ),
-			discount_total: (float) $cart->get_discount_total(),
-			discount_tax: (float) $cart->get_discount_tax(),
+			discount_total: (float) $cart->get_discount_total() - $points,
+			discount_tax: (float) $cart->get_discount_tax() - $points_tax,
 			shipping_total: (float) $cart->get_shipping_total(),
 			shipping_tax: (float) $cart->get_shipping_tax(),
 			fee_total: (float) $cart->get_fee_total(),
@@ -80,7 +83,10 @@ final class Reader {
 			free_shipping_coupon: [] !== array_filter( $cart->get_coupons(), static fn( $coupon ): bool => $coupon instanceof WC_Coupon && $coupon->get_free_shipping() ),
 			started: Clock::started(),
 			ip: (string) WC_Geolocation::get_ip_address(),
-			ip_country: self::ip_country()
+			ip_country: self::ip_country(),
+			account_email: self::account_email( (int) $customer->get_id() ),
+			vat_exempt: (bool) $customer->get_is_vat_exempt(),
+			currency: (string) get_woocommerce_currency()
 		);
 	}
 
@@ -130,7 +136,13 @@ final class Reader {
 	 * @since 1.0.0
 	 */
 	public static function order( WC_Order $order ): Snapshot {
-		$fees = array_filter( $order->get_fees(), static fn( $fee ): bool => $fee instanceof WC_Order_Item_Fee );
+		$fees    = array_filter( $order->get_fees(), static fn( $fee ): bool => $fee instanceof WC_Order_Item_Fee );
+		$coupons = array_filter( $order->get_coupons(), static fn( $item ): bool => $item instanceof WC_Order_Item_Coupon );
+
+		[ $points, $points_tax ] = self::points_off(
+			array_map( static fn( WC_Order_Item_Coupon $item ): float => (float) $item->get_discount(), self::by_code( $coupons ) ),
+			array_map( static fn( WC_Order_Item_Coupon $item ): float => (float) $item->get_discount_tax(), self::by_code( $coupons ) )
+		);
 
 		return new Snapshot(
 			lines: Lines::from_order( $order ),
@@ -139,21 +151,24 @@ final class Reader {
 			dimension_unit: self::dimension_unit(),
 			shipping: self::address( $order, 'shipping' ),
 			billing: self::address( $order, 'billing' ),
-			coupons: array_values( array_map( 'strval', $order->get_coupon_codes() ) ),
+			coupons: self::shop_coupons( $order->get_coupon_codes() ),
 			shipping_methods: self::order_shipping( $order ),
 			payment_method: (string) $order->get_payment_method(),
 			email: self::email( (string) $order->get_billing_email() ),
 			user_id: (int) $order->get_customer_id(),
 			total: (float) $order->get_total( 'edit' ),
-			discount_total: (float) $order->get_discount_total( 'edit' ),
-			discount_tax: (float) $order->get_discount_tax( 'edit' ),
+			discount_total: (float) $order->get_discount_total( 'edit' ) - $points,
+			discount_tax: (float) $order->get_discount_tax( 'edit' ) - $points_tax,
 			shipping_total: (float) $order->get_shipping_total( 'edit' ),
 			shipping_tax: (float) $order->get_shipping_tax( 'edit' ),
 			fee_total: (float) array_sum( array_map( static fn( WC_Order_Item_Fee $fee ): float => (float) $fee->get_total(), $fees ) ),
 			fee_tax: (float) array_sum( array_map( static fn( WC_Order_Item_Fee $fee ): float => (float) $fee->get_total_tax(), $fees ) ),
 			tax_total: (float) $order->get_total_tax( 'edit' ),
 			free_shipping_coupon: self::order_free_shipping( $order ),
-			ip: (string) $order->get_customer_ip_address( 'edit' )
+			ip: (string) $order->get_customer_ip_address( 'edit' ),
+			account_email: self::account_email( (int) $order->get_customer_id() ),
+			vat_exempt: 'yes' === $order->get_meta( 'is_vat_exempt' ),
+			currency: (string) $order->get_currency( 'edit' )
 		);
 	}
 
@@ -346,6 +361,69 @@ final class Reader {
 		$found = WC_Geolocation::geolocate_ip( '', false, false );
 
 		return is_array( $found ) && is_string( $found['country'] ?? null ) ? strtoupper( $found['country'] ) : '';
+	}
+
+	/**
+	 * The coupons the shop handed out: not points being redeemed.
+	 *
+	 * @param array $codes The codes applied.
+	 *
+	 * @return string[]
+	 * @since 1.0.0
+	 */
+	private static function shop_coupons( array $codes ): array {
+		return array_values( array_filter( array_map( 'strval', $codes ), static fn( string $code ): bool => ! Points::is_coupon( $code ) ) );
+	}
+
+	/**
+	 * What points being redeemed took off, and the tax on it: kept out of
+	 * the discount, as their coupon is kept out of the coupons.
+	 *
+	 * @param array<string, float> $amounts Each coupon's discount, by code.
+	 * @param array<string, float> $taxes   The tax on each, by code.
+	 *
+	 * @return array{0: float, 1: float}
+	 * @since 1.0.0
+	 */
+	private static function points_off( array $amounts, array $taxes ): array {
+		$points = array_filter( array_map( 'strval', array_keys( $amounts ) ), [ Points::class, 'is_coupon' ] );
+
+		return [
+			(float) array_sum( array_map( static fn( string $code ): float => (float) $amounts[ $code ], $points ) ),
+			(float) array_sum( array_map( static fn( string $code ): float => (float) ( $taxes[ $code ] ?? 0 ), $points ) ),
+		];
+	}
+
+	/**
+	 * An order's coupon lines, by code.
+	 *
+	 * @param WC_Order_Item_Coupon[] $items The lines.
+	 *
+	 * @return array<string, WC_Order_Item_Coupon>
+	 * @since 1.0.0
+	 */
+	private static function by_code( array $items ): array {
+		$coded = [];
+
+		foreach ( $items as $item ) {
+			$coded[ (string) $item->get_code() ] = $item;
+		}
+
+		return $coded;
+	}
+
+	/**
+	 * A signed-in account's email, as the account holds it.
+	 *
+	 * @param int $user_id The account.
+	 *
+	 * @return string '' for a guest.
+	 * @since 1.0.0
+	 */
+	private static function account_email( int $user_id ): string {
+		$user = $user_id > 0 ? get_userdata( $user_id ) : false;
+
+		return $user && is_email( $user->user_email ) ? strtolower( $user->user_email ) : '';
 	}
 
 	/**

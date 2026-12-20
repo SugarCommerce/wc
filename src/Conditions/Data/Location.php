@@ -18,12 +18,47 @@ use WC_Shipping_Zones;
 
 /**
  * Where an address falls, by WooCommerce's own rules: which shipping zone
- * covers it, and whether its postcode is among a list written the way
- * shipping zones take them (`SW1*`, `90210...90299`).
+ * covers it, which regions it is in, and whether its postcode is among a
+ * list written the way shipping zones take them (`SW1*`, `90210...90299`).
  *
  * @since 1.0.0
  */
 final class Location {
+
+	/**
+	 * The regions an address is in: `base_country` and `base_state` for the
+	 * shop's own, `eu` and `eu_vat` by WooCommerce's lists -- the VAT area
+	 * is the EU and Monaco.
+	 *
+	 * @param Address $address The address.
+	 *
+	 * @return string[]
+	 * @since 1.0.0
+	 */
+	public static function regions( Address $address ): array {
+		$countries = WC()->countries;
+		$country   = strtoupper( $address->country );
+		$regions   = [];
+
+		if ( $country === $countries->get_base_country() ) {
+			$regions[] = 'base_country';
+
+			if ( '' !== (string) $countries->get_base_state() && strtoupper( $address->state ) === strtoupper( (string) $countries->get_base_state() ) ) {
+				$regions[] = 'base_state';
+			}
+		}
+
+		foreach ( [
+			'eu' => '',
+			'eu_vat' => 'eu_vat',
+		] as $region => $list ) {
+			if ( in_array( $country, $countries->get_european_union_countries( $list ), true ) ) {
+				$regions[] = $region;
+			}
+		}
+
+		return $regions;
+	}
 
 	/**
 	 * The shipping zone covering an address, as WooCommerce picks it.
