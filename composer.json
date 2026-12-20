@@ -21,7 +21,8 @@
   "require": {
     "php": ">=8.3",
     "sugarcommerce/conditions": "dev-main",
-    "sugarcommerce/sanitize": "dev-main"
+    "sugarcommerce/sanitize": "dev-main",
+    "sugarcommerce/text": "dev-main"
   },
   "require-dev": {
     "phpcompatibility/phpcompatibility-wp": "^2.1",

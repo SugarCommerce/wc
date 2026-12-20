@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\WC\Conditions\Data;
 
+use SugarCommerce\Text\Strings;
 use SugarCommerce\WC\Cart\Scope;
 use SugarCommerce\WC\Extensions\AddOns;
 use SugarCommerce\WC\Extensions\Subscriptions;
@@ -77,7 +78,7 @@ final class ItemPicks {
 		$options  = [];
 
 		foreach ( $picks as $pick ) {
-			[ $kind, $value ] = array_pad( explode( ':', $pick, 2 ), 2, '' );
+			[ $kind, $value ] = Strings::split_once( $pick, ':' );
 
 			if ( isset( $named[ $pick ] ) ) {
 				$options[] = self::option( $pick, $named[ $pick ] );

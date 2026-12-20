@@ -15,6 +15,7 @@ namespace SugarCommerce\WC\Conditions;
 
 use SugarCommerce\Conditions\Operators;
 use SugarCommerce\Conditions\Options\Units;
+use SugarCommerce\Text\Strings;
 use SugarCommerce\WC\Cart\Snapshot;
 use SugarCommerce\WC\Conditions\Data\Money;
 use SugarCommerce\WC\Conditions\Data\Options;
@@ -241,7 +242,7 @@ final class Cart {
 				'description'   => __( 'What a courier charges for: the weight, or the size-based weight (length × width × height divided by the courier\'s number), whichever is greater. Pick your courier\'s number with the unit.', 'sugarcommerce' ),
 				'compare_value' => Conditions::reading(
 					static function ( Snapshot $cart, mixed $value, array $args ): float {
-						[ $unit, $divisor ] = array_pad( explode( ':', (string) ( $args['_unit'] ?? '' ), 2 ), 2, '' );
+						[ $unit, $divisor ] = Strings::split_once( (string) ( $args['_unit'] ?? '' ), ':' );
 
 						return $cart->chargeable_weight( 'lb' === $unit ? 'lb' : 'kg', (float) $divisor );
 					}
