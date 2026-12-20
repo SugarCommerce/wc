@@ -264,9 +264,11 @@ final class Lines {
 			return [];
 		}
 
-		$chosen = array_filter( array_map( 'strval', (array) $product->get_attributes() ) );
+		// "" is "any"; "0" is a value (dress size 0), so not a bare array_filter().
+		$given  = static fn( string $slug ): bool => '' !== $slug;
+		$chosen = array_filter( array_map( 'strval', (array) $product->get_attributes() ), $given );
 
-		foreach ( array_filter( $choices ) as $taxonomy => $slug ) {
+		foreach ( array_filter( array_map( 'strval', $choices ), $given ) as $taxonomy => $slug ) {
 			$chosen[ $taxonomy ] = '' === ( $chosen[ $taxonomy ] ?? '' ) ? $slug : $chosen[ $taxonomy ];
 		}
 

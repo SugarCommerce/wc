@@ -267,6 +267,33 @@ final class ReaderTest extends TestCase {
 	}
 
 	/**
+	 * A value whose slug is "0" -- dress size 0 -- is a value like any
+	 * other, set on the variation or chosen by the shopper.
+	 *
+	 * @return void
+	 */
+	public function test_an_attribute_value_of_0_is_read(): void {
+		$size   = $this->attribute( 'Dress size', [ '0', '2' ] );
+		$length = $this->attribute( 'Length', [ '0', 'Long' ] );
+
+		$dress = $this->variation(
+			[ 'attributes' => [ $this->listed( $size ), $this->listed( $length ) ] ],
+			[
+				'attributes' => [
+					$size['taxonomy']   => '0',
+					$length['taxonomy'] => '',
+				],
+			]
+		);
+
+		WC()->cart->add_to_cart( $dress->get_parent_id(), 1, $dress->get_id(), [ 'attribute_' . $length['taxonomy'] => '0' ] );
+
+		$line = array_values( Reader::cart()->lines )[0];
+
+		$this->assertEqualsCanonicalizing( [ $size['terms']['0'], $length['terms']['0'] ], $line->attribute_ids );
+	}
+
+	/**
 	 * A product in a sub-category is in its parent too, as WooCommerce's
 	 * coupons count it; nested brands the same. A flat taxonomy has no
 	 * parents to add.
