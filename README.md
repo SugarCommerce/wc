@@ -99,11 +99,13 @@ Conditions::matches( 'myplugin_shipping', $rule_conditions, Reader::order_args( 
 Conditions::matches( 'myplugin_badges', $rule_conditions, [ 'product' => $product ] );
 ```
 
-Two things a plugin switches on once, if its rules use them: the cart's
-clock, for "time since the first item went in", and the answers to the
-velocity conditions:
+Three things a plugin switches on once, if its rules use them: keeping
+the email, names, company and phone typed in the classic checkout (whose
+refresh saves only the address), the cart's clock, for "time since the
+first item went in", and the answers to the velocity conditions:
 
 ```php
+SugarCommerce\WC\Cart\Form::hooks();
 SugarCommerce\WC\Cart\Clock::hooks();
 SugarCommerce\WC\Orders\Velocity::register();
 ```
@@ -112,6 +114,7 @@ SugarCommerce\WC\Orders\Velocity::register();
 
 * `Conditions\Conditions::get_all()` and `get_by_category()`: `cart`, `shipping`, `billing`, `checkout`, `customer`, `order` and `product`
 * `Cart\Reader`: `cart()`, `package()`, `order()` and `order_args()` make a `Cart\Snapshot`; its `args()` are what the conditions read
+* `Cart\Form`: keeps what the shopper typed in the classic checkout on each refresh
 * `Orders\History`: a shopper's orders, counted and added up; `forget()` after placing one
 * `Conditions\Data\Options`: the lists a rule's value is picked from
 
