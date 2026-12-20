@@ -1,0 +1,126 @@
+# WooCommerce Conditions
+
+WooCommerce conditions on a cart snapshot, for rule-building plugins: what
+is in the cart, where it is going, who is buying and what they bought
+before, for sugarcommerce/conditions.
+
+## What it does
+
+A WooCommerce plugin whose shop owner builds rules -- hide a shipping
+method, add a fee, block a checkout, show a badge -- needs the same
+questions each time: the cart's weight and size, the shipping address and
+zone, the payment chosen, the shopper's past orders, the product being
+shown. This is that catalogue, ready to register with
+sugarcommerce/conditions, and the readers that give it something to read.
+
+A rule never reads WooCommerce's session. The plugin reads the cart once
+into a snapshot and hands it in, so the same rule judges the shopper's
+cart, one shipping package of it, a cart made up to test the rules, or an
+order already placed, and gives the same answer for the same cart. What
+the shopper has not told the shop yet -- a guest's email, a payment method
+not chosen -- has no value, so a rule asking about it waits instead of
+reading a blank.
+
+Amounts are read as the shop's cart shows them, with tax or without.
+Postcodes are matched as WooCommerce's shipping zones match them, and the
+zone is the one WooCommerce picks. Weights and sizes are converted with
+WooCommerce's own units. Orders are read from WooCommerce's order tables or
+from posts, whichever the shop uses.
+
+## Features
+
+* Ask about the cart's money: subtotal, after coupons, total, discount, shipping, fees and tax
+* Ask about its items: quantities, products, categories, tags, brands, attribute values, shipping classes, types, sale and backorder items, virtual items and downloads
+* Ask about sizes as carriers measure them: total and heaviest weight, chargeable weight with the courier's divisor, volume, each side of the biggest item (so "fits in a box" is three rules), and length plus girth
+* Spot products with no weight or size entered
+* Ask about the shipping and billing addresses: country, state, postcode with wildcards and ranges, city, shipping zone, PO box, a different shipping address, a company, a house number
+* Ask about the checkout: the payment and shipping methods chosen, and how long since the first item went in
+* Ask about the shopper's history: orders, paid orders, spend, average order, time since the last order, recent orders and spend, products and categories bought, refunds and failed payments
+* Ask about a placed order (status, paid, where it was placed, currency, note, refunds, age) and judge every cart condition against it
+* Ask about one product: price, stock, sale, weight, featured, sales, rating, reviews, age and its terms
+* Answer sugarcommerce/conditions' velocity conditions from WooCommerce's orders, and give its email, IP and country conditions their arguments
+* Read every product's terms in one query, and the shopper's history in one more
+
+## Installation
+
+```bash
+composer require sugarcommerce/wc
+```
+
+## Quick start
+
+Register the conditions a plugin's rules can use, in a set that fails a
+rule it cannot read:
+
+```php
+use SugarCommerce\Conditions\Conditions;
+use SugarCommerce\WC\Conditions\Conditions as WooCommerce;
+
+Conditions::register(
+	'myplugin_shipping',
+	[
+		'post_type'     => false,
+		'unknown_fails' => true,
+		'conditions'    => array_merge(
+			WooCommerce::get_by_category( 'cart' ),
+			WooCommerce::get_by_category( 'shipping' ),
+			WooCommerce::get_by_category( 'customer' )
+		),
+	]
+);
+```
+
+Judge a rule against each shipping package, with that package's own items
+and address:
+
+```php
+use SugarCommerce\WC\Cart\Reader;
+
+add_filter(
+	'woocommerce_package_rates',
+	function ( array $rates, array $package ): array {
+		$args = Reader::package( $package, Reader::cart() )->args();
+
+		if ( Conditions::matches( 'myplugin_shipping', $rule_conditions, $args ) ) {
+			unset( $rates['flat_rate:3'] );
+		}
+
+		return $rates;
+	},
+	10,
+	2
+);
+```
+
+Judge the same rule against a placed order, or a product:
+
+```php
+Conditions::matches( 'myplugin_shipping', $rule_conditions, Reader::order_args( $order ) );
+Conditions::matches( 'myplugin_badges', $rule_conditions, [ 'product' => $product ] );
+```
+
+Two things a plugin switches on once, if its rules use them: the cart's
+clock, for "time since the first item went in", and the answers to the
+velocity conditions:
+
+```php
+SugarCommerce\WC\Cart\Clock::hooks();
+SugarCommerce\WC\Orders\Velocity::register();
+```
+
+## Documentation
+
+* `Conditions\Conditions::get_all()` and `get_by_category()`: `cart`, `shipping`, `billing`, `checkout`, `customer`, `order` and `product`
+* `Cart\Reader`: `cart()`, `package()`, `order()` and `order_args()` make a `Cart\Snapshot`; its `args()` are what the conditions read
+* `Orders\History`: a shopper's orders, counted and added up; `forget()` after placing one
+* `Conditions\Data\Options`: the lists a rule's value is picked from
+
+## Requirements
+
+* PHP 8.3 or later
+* WordPress 7.2 or later
+* WooCommerce, with sugarcommerce/conditions
+
+## License
+
+GPL-2.0-or-later

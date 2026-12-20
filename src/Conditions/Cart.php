@@ -1,0 +1,410 @@
+<?php
+/**
+ * Cart Conditions
+ *
+ * @package     SugarCommerce\WC\Conditions
+ * @copyright   Copyright (c) 2026, ArrayPress Limited
+ * @license     GPL-2.0-or-later
+ * @since       1.0.0
+ * @author      David Sherlock
+ */
+
+declare( strict_types=1 );
+
+namespace SugarCommerce\WC\Conditions;
+
+use SugarCommerce\Conditions\Operators;
+use SugarCommerce\Conditions\Options\Units;
+use SugarCommerce\WC\Cart\Snapshot;
+use SugarCommerce\WC\Conditions\Data\Options;
+
+/**
+ * What is in the cart: its amounts, its items, their weight and size, and
+ * its coupons. Read for one shipping package, these are that package's.
+ *
+ * @since 1.0.0
+ */
+final class Cart {
+
+	/**
+	 * The cart conditions.
+	 *
+	 * @return array<string, array>
+	 * @since 1.0.0
+	 */
+	public static function get_all(): array {
+		$group = __( 'Cart', 'sugarcommerce' );
+
+		return [
+			'wc_cart_subtotal'          => [
+				'label'         => __( 'Subtotal', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number',
+				'placeholder'   => __( 'e.g. 50.00', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 0.01,
+				'description'   => __( 'What the items come to before coupons, with tax if your cart shows prices with tax.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): float => $cart->subtotal() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_net'               => [
+				'label'         => __( 'Subtotal after coupons', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number',
+				'placeholder'   => __( 'e.g. 50.00', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 0.01,
+				'description'   => __( 'What the items come to after coupons, before shipping and fees, with tax if your cart shows prices with tax.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): float => $cart->net() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_total' => [
+				'label'         => __( 'Order total', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number',
+				'placeholder'   => __( 'e.g. 50.00', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 0.01,
+				'description'   => __( 'The whole order: items, shipping, fees and tax, as WooCommerce last added it up. A rule that changes shipping or adds a fee sees the total before its own change.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): float => $cart->total ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_discount' => [
+				'label'         => __( 'Coupon discount', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number',
+				'placeholder'   => __( 'e.g. 10.00', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 0.01,
+				'description'   => __( 'What the coupons take off, with tax if your cart shows prices with tax.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): float => $cart->discount() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_shipping_cost' => [
+				'label'         => __( 'Shipping cost', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number',
+				'placeholder'   => __( 'e.g. 5.00', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 0.01,
+				'description'   => __( 'What shipping costs, with tax if your cart shows prices with tax. 0 until shipping is chosen.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): float => $cart->shipping_cost() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_fees' => [
+				'label'         => __( 'Fees', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number',
+				'placeholder'   => __( 'e.g. 2.50', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 0.01,
+				'description'   => __( 'What the fees come to, with tax if your cart shows prices with tax, as WooCommerce last added them up.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): float => $cart->fees() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_tax' => [
+				'label'         => __( 'Tax', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number',
+				'placeholder'   => __( 'e.g. 10.00', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 0.01,
+				'description'   => __( 'All the tax on the order.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): float => $cart->tax_total ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_quantity'          => [
+				'label'         => __( 'Number of items', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number',
+				'placeholder'   => __( 'e.g. 3', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 1,
+				'description'   => __( 'Every item, quantities counted.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): int => $cart->quantity() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_distinct_products' => [
+				'label'         => __( 'Number of different products', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number',
+				'placeholder'   => __( 'e.g. 2', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 1,
+				'description'   => __( 'How many different products, whatever their quantities. Each variation counts as its own.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): int => $cart->distinct_products() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_weight'            => [
+				'label'         => __( 'Weight', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number_unit',
+				'units'         => Units::get_weight(),
+				'placeholder'   => __( 'e.g. 2', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 0.001,
+				'description'   => __( 'What everything weighs together, from each product\'s weight. A product without a weight counts as nothing.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart, mixed $value, array $args ): float => $cart->weight( (string) ( $args['_unit'] ?? '' ) ) ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_longest_side'      => [
+				'label'         => __( 'Longest side of an item', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number_unit',
+				'units'         => Units::get_length(),
+				'placeholder'   => __( 'e.g. 35', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 0.01,
+				'description'   => __( 'The longest side of the biggest item, from each product\'s size. With the middle and shortest sides, it checks every item fits a box: longest side 45 cm or less, middle side 35 cm or less, shortest side 16 cm or less.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart, mixed $value, array $args ): float => $cart->longest_side( (string) ( $args['_unit'] ?? '' ) ) ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_middle_side' => [
+				'label'         => __( 'Middle side of an item', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number_unit',
+				'units'         => Units::get_length(),
+				'placeholder'   => __( 'e.g. 35', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 0.01,
+				'description'   => __( 'The middle side of the biggest item: each item\'s sides are sorted, longest first. Use it with the longest and shortest sides to check every item fits a box.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart, mixed $value, array $args ): float => $cart->side( 1, (string) ( $args['_unit'] ?? '' ) ) ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_shortest_side' => [
+				'label'         => __( 'Shortest side of an item', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number_unit',
+				'units'         => Units::get_length(),
+				'placeholder'   => __( 'e.g. 16', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 0.01,
+				'description'   => __( 'The shortest side of the biggest item: each item\'s sides are sorted, longest first. Use it with the longest and middle sides to check every item fits a box, or alone for a letterbox slot.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart, mixed $value, array $args ): float => $cart->side( 2, (string) ( $args['_unit'] ?? '' ) ) ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_length_and_girth' => [
+				'label'         => __( 'Length plus girth of an item', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number_unit',
+				'units'         => Units::get_length(),
+				'placeholder'   => __( 'e.g. 300', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 0.01,
+				'description'   => __( 'An item\'s longest side plus twice its other two sides, which carriers set a limit on. The largest of any item.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart, mixed $value, array $args ): float => $cart->length_and_girth( (string) ( $args['_unit'] ?? '' ) ) ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_heaviest_item' => [
+				'label'         => __( 'Heaviest item', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number_unit',
+				'units'         => Units::get_weight(),
+				'placeholder'   => __( 'e.g. 30', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 0.001,
+				'description'   => __( 'What the heaviest single item weighs, for carriers that limit the weight of one parcel.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart, mixed $value, array $args ): float => $cart->heaviest_item( (string) ( $args['_unit'] ?? '' ) ) ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_chargeable_weight' => [
+				'label'         => __( 'Chargeable weight', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number_unit',
+				'units'         => Options::chargeable_units(),
+				'placeholder'   => __( 'e.g. 5', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 0.001,
+				'description'   => __( 'What a courier charges for: the weight, or the size-based weight (length × width × height divided by the courier\'s number), whichever is greater. Pick your courier\'s number with the unit.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading(
+					static function ( Snapshot $cart, mixed $value, array $args ): float {
+						[ $unit, $divisor ] = array_pad( explode( ':', (string) ( $args['_unit'] ?? '' ), 2 ), 2, '' );
+
+						return $cart->chargeable_weight( 'lb' === $unit ? 'lb' : 'kg', (float) $divisor );
+					}
+				),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_volume' => [
+				'label'         => __( 'Volume', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'number_unit',
+				'units'         => Options::volume_units(),
+				'placeholder'   => __( 'e.g. 20000', 'sugarcommerce' ),
+				'min'           => 0,
+				'step'          => 0.01,
+				'description'   => __( 'The space everything takes: each item\'s length × width × height, every quantity counted. A product without a size counts as nothing.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart, mixed $value, array $args ): float => $cart->volume( (string) ( $args['_unit'] ?? '' ) ) ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_products'          => [
+				'label'         => __( 'Products', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'ajax',
+				'multiple'      => true,
+				'placeholder'   => __( 'Search products...', 'sugarcommerce' ),
+				'description'   => __( 'Whether the cart holds these products. A product counts for each of its variations.', 'sugarcommerce' ),
+				'operators'     => Operators::collection(),
+				'ajax'          => static fn( ?string $search, ?array $ids ): array => Options::products( $search, $ids ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): array => $cart->product_ids() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_categories'        => [
+				'label'         => __( 'Product categories', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'term',
+				'taxonomy'      => 'product_cat',
+				'multiple'      => true,
+				'placeholder'   => __( 'Search categories...', 'sugarcommerce' ),
+				'description'   => __( 'Whether the cart holds products from these categories.', 'sugarcommerce' ),
+				'operators'     => Operators::collection(),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): array => $cart->category_ids() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_tags'              => [
+				'label'         => __( 'Product tags', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'term',
+				'taxonomy'      => 'product_tag',
+				'multiple'      => true,
+				'placeholder'   => __( 'Search tags...', 'sugarcommerce' ),
+				'description'   => __( 'Whether the cart holds products with these tags.', 'sugarcommerce' ),
+				'operators'     => Operators::collection(),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): array => $cart->tag_ids() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_brands' => [
+				'label'         => __( 'Brands', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'term',
+				'taxonomy'      => 'product_brand',
+				'multiple'      => true,
+				'placeholder'   => __( 'Search brands...', 'sugarcommerce' ),
+				'description'   => __( 'Whether the cart holds products of these brands.', 'sugarcommerce' ),
+				'operators'     => Operators::collection(),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): array => $cart->brand_ids() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_attributes' => [
+				'label'         => __( 'Attributes', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'ajax',
+				'multiple'      => true,
+				'placeholder'   => __( 'Search attributes, e.g. Red...', 'sugarcommerce' ),
+				'description'   => __( 'Whether the cart holds products with these attribute values, such as Colour: Red. A variation counts for the values it was chosen in.', 'sugarcommerce' ),
+				'operators'     => Operators::collection(),
+				'ajax'          => static fn( ?string $search, ?array $ids ): array => Options::attributes( $search, $ids ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): array => $cart->attribute_ids() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_shipping_classes'  => [
+				'label'         => __( 'Shipping classes', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'select',
+				'multiple'      => true,
+				'placeholder'   => __( 'Select shipping classes...', 'sugarcommerce' ),
+				'description'   => __( 'The shipping classes of the items to be shipped.', 'sugarcommerce' ),
+				'options'       => static fn(): array => Options::shipping_classes(),
+				'operators'     => Operators::collection(),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): array => array_map( 'strval', $cart->shipping_class_ids() ) ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_product_types'     => [
+				'label'         => __( 'Product types', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'select',
+				'multiple'      => true,
+				'placeholder'   => __( 'Select product types...', 'sugarcommerce' ),
+				'description'   => __( 'The types of the products in the cart: simple, variable and so on.', 'sugarcommerce' ),
+				'options'       => static fn(): array => Options::product_types(),
+				'operators'     => Operators::collection(),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): array => $cart->product_types() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_coupons'           => [
+				'label'         => __( 'Coupons', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'ajax',
+				'multiple'      => true,
+				'placeholder'   => __( 'Search coupons...', 'sugarcommerce' ),
+				'description'   => __( 'Whether these coupons are applied.', 'sugarcommerce' ),
+				'operators'     => Operators::collection(),
+				'ajax'          => static fn( ?string $search, ?array $ids ): array => Options::coupons( $search, $ids ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): array => array_map( 'wc_strtolower', $cart->coupons ) ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_has_coupon'        => [
+				'label'         => __( 'Has a coupon', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'boolean',
+				'description'   => __( 'Whether any coupon is applied.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): bool => [] !== $cart->coupons ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_free_shipping_coupon' => [
+				'label'         => __( 'Has a free shipping coupon', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'boolean',
+				'description'   => __( 'Whether a coupon applied grants free shipping.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): bool => $cart->free_shipping_coupon ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_has_sale_items'    => [
+				'label'         => __( 'Has items on sale', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'boolean',
+				'description'   => __( 'Whether any item is on sale.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): bool => $cart->has_sale_items() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_has_backorders'    => [
+				'label'         => __( 'Has items on backorder', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'boolean',
+				'description'   => __( 'Whether any item is out of stock and ordered on backorder.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): bool => $cart->has_backorders() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_needs_shipping'    => [
+				'label'         => __( 'Has items to ship', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'boolean',
+				'description'   => __( 'Whether anything has to be shipped, rather than being virtual or a download.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): bool => $cart->needs_shipping() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_has_virtual' => [
+				'label'         => __( 'Has virtual items', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'boolean',
+				'description'   => __( 'Whether any item is virtual: nothing to ship.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): bool => $cart->has_virtual() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_has_downloads' => [
+				'label'         => __( 'Has downloads', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'boolean',
+				'description'   => __( 'Whether any item comes with files to download.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): bool => $cart->has_downloads() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_missing_weight' => [
+				'label'         => __( 'Has items without a weight', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'boolean',
+				'description'   => __( 'Whether an item to be shipped has no weight entered, which leaves weight-based rates and live carrier rates guessing.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): bool => $cart->missing_weight() ),
+				'required_args' => [ 'cart' ],
+			],
+			'wc_cart_missing_size' => [
+				'label'         => __( 'Has items without a size', 'sugarcommerce' ),
+				'group'         => $group,
+				'type'          => 'boolean',
+				'description'   => __( 'Whether an item to be shipped is missing a length, width or height.', 'sugarcommerce' ),
+				'compare_value' => Conditions::reading( static fn( Snapshot $cart ): bool => $cart->missing_size() ),
+				'required_args' => [ 'cart' ],
+			],
+		];
+	}
+}
