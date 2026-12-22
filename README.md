@@ -43,6 +43,9 @@ from posts, whichever the shop uses.
 * Ask about one product: price, stock, sale, weight, featured, sales, rating, reviews, age and its terms
 * With WooCommerce Subscriptions: subscriptions in the cart, their billing period, trial and sign-up fee, what paying for them is (new, renewal, resubscribe, switch), a cart working out a future payment, the shopper's active subscriptions, and what an order is to its subscription
 * With EU VAT Number, Points and Rewards, Product Add-Ons and Product Vendors: a VAT number given, the points balance and what points paid, the add-ons chosen, and the sellers in the cart -- each only while its extension is active
+* With Product Bundles and Composite Products: a bundle counts as one item, the products inside it are found, and what is packed inside weighs with it -- in the cart, on the order and in a cart made up to test rules
+* With Gift Cards: paying with gift cards (a payment, so the order total stays the one before them) and buying them; give a gift card away and switch it off again
+* With Memberships: the shopper's active plans and how long they have been a member
 * Answer sugarcommerce/conditions' velocity conditions from WooCommerce's orders, and give its email, IP and country conditions their arguments
 * Read every product's terms in one query, and the shopper's history in one more
 
@@ -117,10 +120,12 @@ SugarCommerce\WC\Orders\Velocity::register();
 
 ## Documentation
 
-* `Conditions\Conditions::get_all()` and `get_by_category()`: `cart`, `items`, `shipping`, `billing`, `checkout`, `customer`, `order` and `product`; while their extension is active, `subscriptions`, `eu_vat`, `points`, `addons` and `vendors`
+* `Conditions\Conditions::get_all()` and `get_by_category()`: `cart`, `items`, `shipping`, `billing`, `checkout`, `customer`, `order` and `product`; while their extension is active, `subscriptions`, `eu_vat`, `points`, `addons`, `vendors`, `bundles`, `gift_cards` and `memberships`
 * `Extensions\*`: how each extension keeps its data, read through its own functions where it has them
 * `Cart\Scope`: which items an `items` rule picked; picks of one kind are alternatives, different kinds narrow it. `Snapshot::within()` keeps only those items
 * `Cart\Reader`: `cart()`, `package()`, `order()` and `order_args()` make a `Cart\Snapshot`; its `args()` are what the conditions read
+* `Cart\Lines::made_up()`: the lines of a cart made up to test rules, a bundle or composite with what it holds by default; `Cart\Parts` links a bundle's lines
+* `Extensions\GiftCards::issue()`, `void()` and `balance()`: give a gift card away with Gift Cards' own email, switch it off unless partly spent, and read what is left
 * `Cart\Form`: keeps what the shopper typed in the classic checkout on each refresh
 * `Orders\History`: a shopper's orders, counted and added up; `forget()` after placing one
 * `Conditions\Data\Options`: the lists a rule's value is picked from; `Conditions\Data\ItemPicks` the picks of an `items` rule

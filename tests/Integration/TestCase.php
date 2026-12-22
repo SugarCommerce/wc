@@ -12,6 +12,7 @@ namespace SugarCommerce\WC\Tests\Integration;
 
 use Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController;
 use Automattic\WooCommerce\Internal\DataStores\Orders\DataSynchronizer;
+use SugarCommerce\WC\Extensions\Memberships;
 use SugarCommerce\WC\Extensions\Points;
 use SugarCommerce\WC\Extensions\Subscriptions;
 use SugarCommerce\WC\Orders\History;
@@ -55,6 +56,7 @@ abstract class TestCase extends WP_UnitTestCase {
 		History::forget();
 		Subscriptions::forget();
 		Points::forget();
+		Memberships::forget();
 		Answers::reset();
 
 		// WooCommerce keeps its list of attributes in the object cache,

@@ -16,6 +16,7 @@ namespace SugarCommerce\WC\Conditions\Data;
 use SugarCommerce\Text\Strings;
 use SugarCommerce\WC\Cart\Scope;
 use SugarCommerce\WC\Extensions\AddOns;
+use SugarCommerce\WC\Extensions\GiftCards;
 use SugarCommerce\WC\Extensions\Subscriptions;
 use SugarCommerce\WC\Extensions\Vendors;
 use WC_Data_Store;
@@ -118,6 +119,7 @@ final class ItemPicks {
 			'no_size'        => __( 'No Size Set', 'sugarcommerce' ),
 			'subscription'   => Subscriptions::is_active() ? __( 'Subscriptions', 'sugarcommerce' ) : null,
 			'has_addons'     => AddOns::is_active() ? __( 'With Add-Ons', 'sugarcommerce' ) : null,
+			'gift_card'      => GiftCards::is_active() ? __( 'Gift Cards', 'sugarcommerce' ) : null,
 		];
 
 		$statuses = [];

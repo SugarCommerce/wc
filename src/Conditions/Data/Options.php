@@ -15,6 +15,7 @@ namespace SugarCommerce\WC\Conditions\Data;
 
 use Automattic\WooCommerce\Utilities\OrderUtil;
 use SugarCommerce\Sanitize\Cast;
+use SugarCommerce\WC\Extensions\Memberships;
 use SugarCommerce\WC\Orders\Tables;
 use WC_Data_Store;
 use WC_Payment_Gateway;
@@ -458,6 +459,16 @@ final class Options {
 				'switch'      => __( 'A Switch', 'sugarcommerce' ),
 			]
 		);
+	}
+
+	/**
+	 * The shop's membership plans (WooCommerce Memberships).
+	 *
+	 * @return array<int, array{value: string, label: string}>
+	 * @since 1.0.0
+	 */
+	public static function membership_plans(): array {
+		return self::to_options( Memberships::plans() );
 	}
 
 	/**

@@ -22,6 +22,11 @@ namespace SugarCommerce\WC\Cart;
  * categories, tags, brands and type, as WooCommerce's own coupon checks
  * read them, and the attribute values the shopper chose.
  *
+ * A product bundled in a Product Bundles bundle or a Composite Products
+ * composite is a line of its own, as WooCommerce keeps it, and knows the
+ * line it is part of: so a rule finds a product inside a bundle, yet counts
+ * the bundle as the one item the shopper bought.
+ *
  * @since 1.0.0
  */
 final class Line {
@@ -58,6 +63,9 @@ final class Line {
 	 * @param bool     $subscription_trial       Whether it starts with a free trial.
 	 * @param bool     $subscription_sign_up_fee Whether it has a sign-up fee.
 	 * @param string   $subscription_kind        What paying for it is: `renewal`, `resubscribe`, `switch`, `initial_payment`; '' for a purchase.
+	 * @param Line|null $part_of                 The bundle or composite it is part of, the outermost; null for an item of its own.
+	 * @param bool      $gift_card               Whether it is a gift card being bought (WooCommerce Gift Cards).
+	 * @param bool      $packed                  Whether it is packed inside the bundle or composite it is part of: weighed and measured with it, not on its own.
 	 *
 	 * @since 1.0.0
 	 */
@@ -91,7 +99,21 @@ final class Line {
 		public readonly bool $subscription_trial = false,
 		public readonly bool $subscription_sign_up_fee = false,
 		public readonly string $subscription_kind = '',
+		public readonly ?Line $part_of = null,
+		public readonly bool $gift_card = false,
+		public readonly bool $packed = false,
 	) {}
+
+	/**
+	 * The item this line counts as: itself, or the bundle or composite it
+	 * is part of.
+	 *
+	 * @return Line
+	 * @since 1.0.0
+	 */
+	public function item(): Line {
+		return $this->part_of ?? $this;
+	}
 
 	/**
 	 * One unit's sides, longest first, in the shop's unit: whichever way

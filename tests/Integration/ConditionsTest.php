@@ -66,6 +66,9 @@ final class ConditionsTest extends TestCase {
 			'wc_points_'   => 'cart',
 			'wc_addons_'   => 'cart',
 			'wc_vendors_'  => 'cart',
+			'wc_bundles_'  => 'cart',
+			'wc_gift_cards_' => 'cart',
+			'wc_memberships_' => 'user_id',
 			'wc_shipping_' => 'cart',
 			'wc_billing_'  => 'cart',
 			'wc_checkout_' => 'cart',
@@ -87,7 +90,7 @@ final class ConditionsTest extends TestCase {
 			$this->assertSame( $reads[ $prefix ], $condition['required_args'][0] ?? null, $id );
 		}
 
-		foreach ( [ 'cart', 'items', 'shipping', 'billing', 'checkout', 'customer', 'order', 'product', 'subscriptions', 'eu_vat', 'points', 'addons', 'vendors' ] as $group ) {
+		foreach ( [ 'cart', 'items', 'shipping', 'billing', 'checkout', 'customer', 'order', 'product', 'subscriptions', 'eu_vat', 'points', 'addons', 'vendors', 'bundles', 'gift_cards', 'memberships' ] as $group ) {
 			$this->assertNotEmpty( Conditions::get_by_category( $group ), $group );
 		}
 

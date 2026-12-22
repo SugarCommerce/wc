@@ -14,6 +14,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\WC\Cart;
 
 use SugarCommerce\WC\Extensions\AddOns;
+use SugarCommerce\WC\Extensions\GiftCards;
 use SugarCommerce\WC\Extensions\Subscriptions;
 use SugarCommerce\WC\Extensions\Vendors;
 use WC_Order;
@@ -32,9 +33,11 @@ use WC_Product;
 final class Lines {
 
 	/**
-	 * Lines from cart items.
+	 * Lines from cart items. A product in a bundle or a composite knows the
+	 * line it is part of, and one packed inside it is weighed with it
+	 * ({@see Parts}).
 	 *
-	 * @param array $items Cart items: each with its product as `data`.
+	 * @param array $items Cart items, by cart key: each with its product as `data`.
 	 *
 	 * @return Line[]
 	 * @since 1.0.0
@@ -44,15 +47,19 @@ final class Lines {
 
 		self::prime( array_map( static fn( array $item ): WC_Product => $item['data'], $items ) );
 
-		$lines = [];
+		$links  = Parts::cart_links( $items );
+		$packed = Parts::cart_packed( $items, $links );
+		$added  = Parts::cart_weights( $items, $links, $packed );
+		$rows   = [];
 
-		foreach ( $items as $item ) {
+		foreach ( $items as $key => $item ) {
 			/** @var WC_Product $product */
-			$product = $item['data'];
+			$product  = $item['data'];
+			$quantity = max( 0, (int) ( $item['quantity'] ?? 1 ) );
 
-			$lines[] = self::line(
+			$rows[ $key ] = [
 				$product,
-				max( 0, (int) ( $item['quantity'] ?? 1 ) ),
+				$quantity,
 				[
 					(float) ( $item['line_subtotal'] ?? 0 ),
 					(float) ( $item['line_subtotal_tax'] ?? 0 ),
@@ -60,17 +67,22 @@ final class Lines {
 					(float) ( $item['line_tax'] ?? 0 ),
 				],
 				self::chosen_in_cart( $product, $item ),
-				[ ...Subscriptions::cart_item( $item, $product ), ...AddOns::cart_item( $item ) ]
-			);
+				[
+					...Subscriptions::cart_item( $item, $product ),
+					...AddOns::cart_item( $item ),
+					...self::packing( isset( $packed[ $key ] ), isset( $added[ $key ] ) ? (float) $product->get_weight() + $added[ $key ] / max( 1, $quantity ) : null ),
+				],
+			];
 		}
 
-		return $lines;
+		return self::linked( $rows, $links );
 	}
 
 	/**
 	 * Lines from an order's items: the amounts as the order keeps them, the
-	 * rest -- weight, size, terms -- from the products as they are now. An
-	 * item whose product was deleted is left out.
+	 * rest -- weight, size, terms -- from the products as they are now,
+	 * but packed and weighed as the bundle or composite they were part of
+	 * kept it on the order. An item whose product was deleted is left out.
 	 *
 	 * @param WC_Order $order The order.
 	 *
@@ -80,20 +92,24 @@ final class Lines {
 	public static function from_order( WC_Order $order ): array {
 		$items = [];
 
-		foreach ( $order->get_items() as $item ) {
+		foreach ( $order->get_items() as $id => $item ) {
 			if ( $item instanceof WC_Order_Item_Product && $item->get_product() instanceof WC_Product ) {
-				$items[] = [ $item, $item->get_product() ];
+				$items[ (int) $id ] = [ $item, $item->get_product() ];
 			}
 		}
 
 		self::prime( array_column( $items, 1 ) );
 
-		$lines = [];
+		$links  = Parts::order_links( array_map( static fn( array $pair ): WC_Order_Item_Product => $pair[0], $items ) );
+		$packed = Parts::order_packed( $items, $links );
+		$rows   = [];
 
-		foreach ( $items as [ $item, $product ] ) {
-			$lines[] = self::line(
+		foreach ( $items as $id => [ $item, $product ] ) {
+			$quantity = max( 0, (int) $item->get_quantity() );
+
+			$rows[ $id ] = [
 				$product,
-				max( 0, (int) $item->get_quantity() ),
+				$quantity,
 				[
 					(float) $item->get_subtotal(),
 					(float) $item->get_subtotal_tax(),
@@ -101,11 +117,93 @@ final class Lines {
 					(float) $item->get_total_tax(),
 				],
 				self::chosen_in_order( $product, $item ),
-				[ ...Subscriptions::product( $product ), ...AddOns::order_item( $item ) ]
-			);
+				[
+					...Subscriptions::product( $product ),
+					...AddOns::order_item( $item ),
+					...self::packing( isset( $packed[ $id ] ), Parts::order_weight( $item ) ),
+				],
+			];
 		}
 
-		return $lines;
+		return self::linked( $rows, $links );
+	}
+
+	/**
+	 * Lines for a cart made up to test rules: each product as the shopper
+	 * would put it in, a bundle or a composite with what it holds when the
+	 * shopper changes nothing ({@see Parts::made_up()}).
+	 *
+	 * @param array<int, array{0: WC_Product, 1: int}> $products Each product and how many.
+	 *
+	 * @return Line[]
+	 * @since 1.0.0
+	 */
+	public static function made_up( array $products ): array {
+		$items = [];
+
+		foreach ( array_values( $products ) as $index => [ $product, $quantity ] ) {
+			$items += Parts::made_up( $product, max( 1, (int) $quantity ), 'made-up-' . $index );
+		}
+
+		return self::from_cart( $items );
+	}
+
+	/**
+	 * Lines from rows read, each knowing the bundle or composite it is part
+	 * of: the containers are made first, so each content can point at its
+	 * outermost one. In the rows' order.
+	 *
+	 * @param array<int|string, array> $rows  Key => the arguments of {@see line()}.
+	 * @param array                    $links Key => [ container key, extension ].
+	 *
+	 * @return Line[]
+	 * @since 1.0.0
+	 */
+	private static function linked( array $rows, array $links ): array {
+		$lines = [];
+
+		foreach ( $rows as $key => $row ) {
+			if ( ! isset( $links[ $key ] ) ) {
+				$lines[ $key ] = self::line( ...$row );
+			}
+		}
+
+		foreach ( $rows as $key => $row ) {
+			if ( isset( $links[ $key ] ) ) {
+				$row[4]['part_of'] = $lines[ Parts::root( $key, $links ) ] ?? null;
+				$lines[ $key ]     = self::line( ...$row );
+			}
+		}
+
+		return array_values( array_replace( $rows, $lines ) );
+	}
+
+	/**
+	 * How a line is shipped when it is part of a bundle or a composite: one
+	 * packed inside is not shipped on its own and weighs and measures
+	 * nothing of its own -- nor is it virtual, whatever the extension made
+	 * it in the cart. A container carries its contents' weight.
+	 *
+	 * @param bool       $packed Whether it is packed inside its container.
+	 * @param float|null $weight A container's weight for one, with what is packed in it; null to keep the product's.
+	 *
+	 * @return array<string, mixed> Line arguments.
+	 * @since 1.0.0
+	 */
+	private static function packing( bool $packed, ?float $weight ): array {
+		if ( $packed ) {
+			return [
+				'weight'         => 0.0,
+				'length'         => 0.0,
+				'width'          => 0.0,
+				'height'         => 0.0,
+				'needs_shipping' => false,
+				'virtual'        => false,
+				'packed'         => true,
+			];
+		}
+
+		return null === $weight ? [] : [ 'weight' => $weight ];
 	}
 
 	/**
@@ -149,6 +247,7 @@ final class Lines {
 				'virtual'           => (bool) $product->is_virtual(),
 				'downloadable'      => (bool) $product->is_downloadable(),
 				'vendor_ids'        => Vendors::is_active() ? self::terms( $parent_id, Vendors::TAXONOMY ) : [],
+				'gift_card'         => GiftCards::is_product( $product ),
 				...$extended,
 			]
 		);

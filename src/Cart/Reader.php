@@ -14,6 +14,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\WC\Cart;
 
 use SugarCommerce\WC\Extensions\EuVat;
+use SugarCommerce\WC\Extensions\GiftCards;
 use SugarCommerce\WC\Extensions\Points;
 use WC_Cart;
 use WC_Coupon;
@@ -38,8 +39,10 @@ final class Reader {
 	 * A snapshot of a cart: the shopper's own unless another is given.
 	 *
 	 * The amounts are the ones WooCommerce worked out the last time it added
-	 * the cart up. Read while it adds up -- from its fees hook, say -- the
-	 * items' amounts are this round's: they are worked out before the fees.
+	 * the cart up; the total is before gift cards pay any of it. Read while
+	 * it adds up -- from its fees hook, say -- the items' amounts are this
+	 * round's, and the total is what has been worked out so far
+	 * ({@see cart_total()}).
 	 *
 	 * @param WC_Cart|null $cart The cart; WooCommerce's when null.
 	 *
@@ -61,6 +64,8 @@ final class Reader {
 
 		[ $points, $points_tax ] = self::points_off( $cart->get_coupon_discount_totals(), $cart->get_coupon_discount_tax_totals() );
 
+		$gift_cards = GiftCards::cart_used( $cart );
+
 		return new Snapshot(
 			lines: Lines::from_cart( $cart->get_cart() ),
 			tax_inclusive: (bool) $cart->display_prices_including_tax(),
@@ -73,7 +78,7 @@ final class Reader {
 			payment_method: self::chosen_payment(),
 			email: self::email( (string) $customer->get_billing_email(), $customer->get_id() > 0 ? (string) $customer->get_email() : '' ),
 			user_id: (int) $customer->get_id(),
-			total: (float) $cart->get_total( 'edit' ),
+			total: self::cart_total( $cart, $gift_cards ),
 			discount_total: (float) $cart->get_discount_total() - $points,
 			discount_tax: (float) $cart->get_discount_tax() - $points_tax,
 			shipping_total: (float) $cart->get_shipping_total(),
@@ -91,7 +96,37 @@ final class Reader {
 			recurring: ! empty( $cart->recurring_cart_key ?? null ),
 			points_redeemed: $points,
 			points_redeemed_tax: $points_tax,
-			vat_number: EuVat::cart_number()
+			vat_number: EuVat::cart_number(),
+			gift_cards: $gift_cards
+		);
+	}
+
+	/**
+	 * What a cart comes to, before gift cards pay any of it.
+	 *
+	 * WooCommerce puts the total back to 0 before it adds the cart up and
+	 * sets it last, while the session still holds what gift cards paid the
+	 * time before; Gift Cards leaves 0 when the cards cover it all. In both
+	 * the total is the items, shipping and fees worked out so far.
+	 *
+	 * @param WC_Cart $cart       The cart.
+	 * @param float   $gift_cards What gift cards pay of it.
+	 *
+	 * @return float
+	 * @since 1.0.0
+	 */
+	private static function cart_total( WC_Cart $cart, float $gift_cards ): float {
+		$total = (float) $cart->get_total( 'edit' );
+
+		if ( $total > 0 ) {
+			return $total + $gift_cards;
+		}
+
+		return max(
+			0.0,
+			(float) $cart->get_cart_contents_total() + (float) $cart->get_cart_contents_tax()
+			+ (float) $cart->get_shipping_total() + (float) $cart->get_shipping_tax()
+			+ (float) $cart->get_fee_total() + (float) $cart->get_fee_tax()
 		);
 	}
 
@@ -133,7 +168,8 @@ final class Reader {
 	 * its product's as they are now.
 	 *
 	 * Amounts are read with tax when the shop's cart shows prices with tax,
-	 * as a cart's are, so one rule means the same before and after.
+	 * as a cart's are, so one rule means the same before and after. The
+	 * total is before gift cards, which Gift Cards takes off the order's.
 	 *
 	 * @param WC_Order $order The order.
 	 *
@@ -149,6 +185,8 @@ final class Reader {
 			array_map( static fn( WC_Order_Item_Coupon $item ): float => (float) $item->get_discount_tax(), self::by_code( $coupons ) )
 		);
 
+		$gift_cards = GiftCards::order_used( $order );
+
 		return new Snapshot(
 			lines: Lines::from_order( $order ),
 			tax_inclusive: 'incl' === get_option( 'woocommerce_tax_display_cart' ),
@@ -161,7 +199,7 @@ final class Reader {
 			payment_method: (string) $order->get_payment_method(),
 			email: self::email( (string) $order->get_billing_email() ),
 			user_id: (int) $order->get_customer_id(),
-			total: (float) $order->get_total( 'edit' ),
+			total: (float) $order->get_total( 'edit' ) + $gift_cards,
 			discount_total: (float) $order->get_discount_total( 'edit' ) - $points,
 			discount_tax: (float) $order->get_discount_tax( 'edit' ) - $points_tax,
 			shipping_total: (float) $order->get_shipping_total( 'edit' ),
@@ -176,7 +214,8 @@ final class Reader {
 			currency: (string) $order->get_currency( 'edit' ),
 			points_redeemed: $points,
 			points_redeemed_tax: $points_tax,
-			vat_number: EuVat::order_number( $order )
+			vat_number: EuVat::order_number( $order ),
+			gift_cards: $gift_cards
 		);
 	}
 

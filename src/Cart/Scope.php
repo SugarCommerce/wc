@@ -23,6 +23,11 @@ namespace SugarCommerce\WC\Cart;
  * so two statuses must both hold. A pick of a kind it does not know
  * matches nothing.
  *
+ * What a bundle or a composite holds is picked with it, as the extensions
+ * let a coupon for the bundle discount what is in it: a bundle in Gift
+ * Sets picks its contents too. A product inside a bundle is picked by its
+ * own picks as well, and the bundle then counts as one item picked.
+ *
  * @since 1.0.0
  */
 final class Scope {
@@ -39,7 +44,7 @@ final class Scope {
 	 *
 	 * @since 1.0.0
 	 */
-	public const array STATUSES = [ 'on_sale', 'backorder', 'virtual', 'downloadable', 'needs_shipping', 'no_weight', 'no_size', 'subscription', 'has_addons' ];
+	public const array STATUSES = [ 'on_sale', 'backorder', 'virtual', 'downloadable', 'needs_shipping', 'no_weight', 'no_size', 'subscription', 'has_addons', 'gift_card' ];
 
 	/**
 	 * The picks, by kind.
@@ -95,6 +100,18 @@ final class Scope {
 	 * @since 1.0.0
 	 */
 	public function matches( Line $line ): bool {
+		return $this->picks( $line ) || ( null !== $line->part_of && $this->picks( $line->part_of ) );
+	}
+
+	/**
+	 * Whether a line itself matches every kind picked.
+	 *
+	 * @param Line $line The line.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	private function picks( Line $line ): bool {
 		if ( $this->is_empty() ) {
 			return false;
 		}
@@ -133,10 +150,11 @@ final class Scope {
 			'status:virtual'   => $line->virtual,
 			'status:downloadable' => $line->downloadable,
 			'status:needs_shipping' => $line->needs_shipping,
-			'status:no_weight' => ! $line->has_weight(),
-			'status:no_size'   => ! $line->has_size(),
+			'status:no_weight' => ! $line->packed && ! $line->has_weight(),
+			'status:no_size'   => ! $line->packed && ! $line->has_size(),
 			'status:subscription' => $line->subscription,
 			'status:has_addons' => [] !== $line->addons,
+			'status:gift_card' => $line->gift_card,
 			default            => false,
 		};
 	}

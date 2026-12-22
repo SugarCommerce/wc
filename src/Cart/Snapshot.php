@@ -30,6 +30,20 @@ use SugarCommerce\WC\Units;
  * totals for discounts, shipping, fees and the whole order are the cart's
  * as WooCommerce last added it up, the whole cart's even in a package.
  *
+ * A bundle or a composite is one item, as the extensions count it in the
+ * cart: what it holds is part of it ({@see Line::$part_of}). Counts --
+ * items, the most of one, different products -- count the bundle; money
+ * is each line's own, so whichever line the shop priced is counted once;
+ * what the cart holds -- products, categories, tags -- is everything, the
+ * bundle's contents too. Where only some of a bundle's lines are here --
+ * the items a rule picked -- the bundle still counts once. A shipping
+ * package is read from its own lines: one without the bundle's line (a
+ * virtual bundle whose products ship on their own) counts what it ships.
+ *
+ * A gift card (WooCommerce Gift Cards) pays for the order; it is not a
+ * discount: the total is the order's before gift cards, and what they pay
+ * is apart.
+ *
  * @since 1.0.0
  */
 final class Snapshot {
@@ -48,7 +62,7 @@ final class Snapshot {
 	 * @param string   $payment_method       The payment method chosen, e.g. `cod`; '' while none is.
 	 * @param string   $email                The shopper's email, '' while unknown.
 	 * @param int      $user_id              The shopper's account, 0 for a guest.
-	 * @param float    $total                The order total, everything in, tax too.
+	 * @param float    $total                The order total, everything in, tax too: before gift cards pay any of it.
 	 * @param float    $discount_total       The coupons' discount, before tax.
 	 * @param float    $discount_tax         The tax on that.
 	 * @param float    $shipping_total       Shipping, before tax.
@@ -67,6 +81,7 @@ final class Snapshot {
 	 * @param float    $points_redeemed      What points redeemed with Points and Rewards took off, before tax.
 	 * @param float    $points_redeemed_tax  The tax on that.
 	 * @param string   $vat_number           The VAT number given, for WooCommerce EU VAT Number; '' for none.
+	 * @param float    $gift_cards           What gift cards pay of the total (WooCommerce Gift Cards), tax in.
 	 *
 	 * @since 1.0.0
 	 */
@@ -101,6 +116,7 @@ final class Snapshot {
 		public readonly float $points_redeemed = 0.0,
 		public readonly float $points_redeemed_tax = 0.0,
 		public readonly string $vat_number = '',
+		public readonly float $gift_cards = 0.0,
 	) {}
 
 	/**
@@ -182,13 +198,14 @@ final class Snapshot {
 	}
 
 	/**
-	 * How many items, every quantity counted.
+	 * How many items, every quantity counted: a bundle as one, not again
+	 * for what it holds.
 	 *
 	 * @return int
 	 * @since 1.0.0
 	 */
 	public function quantity(): int {
-		return array_sum( array_map( static fn( Line $line ): int => $line->quantity, $this->lines ) );
+		return array_sum( array_map( static fn( array $item ): int => $item[0]->quantity, $this->items() ) );
 	}
 
 	/**
@@ -219,6 +236,16 @@ final class Snapshot {
 	 */
 	public function discount(): float {
 		return $this->taxed( $this->discount_total, $this->discount_tax );
+	}
+
+	/**
+	 * What gift cards pay of the order.
+	 *
+	 * @return float
+	 * @since 1.0.0
+	 */
+	public function paid_with_gift_cards(): float {
+		return $this->gift_cards;
 	}
 
 	/**
@@ -324,23 +351,31 @@ final class Snapshot {
 	}
 
 	/**
-	 * The most of one item in the cart: a line's quantity.
+	 * The most of one item in the cart: a line's quantity, a bundle's for
+	 * a bundle.
 	 *
 	 * @return int 0 without any.
 	 * @since 1.0.0
 	 */
 	public function largest_quantity(): int {
-		return (int) $this->most( static fn( Line $line ): float => $line->quantity );
+		return (int) max( [ 0, ...array_map( static fn( array $item ): int => $item[0]->quantity, $this->items() ) ] );
 	}
 
 	/**
-	 * The dearest item's price, for one, before coupons.
+	 * The dearest item's price, for one, before coupons: a bundle's with
+	 * what it holds, as the shopper pays for it.
 	 *
 	 * @return float 0 without any.
 	 * @since 1.0.0
 	 */
 	public function dearest_item(): float {
-		return $this->most( fn( Line $line ): float => $line->quantity > 0 ? $this->taxed( $line->subtotal, $line->subtotal_tax ) / $line->quantity : 0.0 );
+		$prices = [];
+
+		foreach ( $this->items() as [ $item, $lines ] ) {
+			$prices[] = $item->quantity > 0 ? array_sum( array_map( fn( Line $line ): float => $this->taxed( $line->subtotal, $line->subtotal_tax ), $lines ) ) / $item->quantity : 0.0;
+		}
+
+		return (float) max( [ 0.0, ...$prices ] );
 	}
 
 	/**
@@ -385,14 +420,33 @@ final class Snapshot {
 	}
 
 	/**
+	 * The products the cart holds as part of a bundle or a composite: each
+	 * product, and each variation as well as its product.
+	 *
+	 * @return int[]
+	 * @since 1.0.0
+	 */
+	public function bundled_product_ids(): array {
+		$ids = [];
+
+		foreach ( $this->lines as $line ) {
+			if ( null !== $line->part_of ) {
+				array_push( $ids, $line->product_id, ...( $line->variation_id > 0 ? [ $line->variation_id ] : [] ) );
+			}
+		}
+
+		return array_values( array_unique( $ids ) );
+	}
+
+	/**
 	 * How many different products, whatever their quantities; each
-	 * variation counted as its own.
+	 * variation counted as its own, a bundle as one.
 	 *
 	 * @return int
 	 * @since 1.0.0
 	 */
 	public function distinct_products(): int {
-		return count( array_unique( array_map( static fn( Line $line ): int => $line->variation_id ?: $line->product_id, $this->lines ) ) );
+		return count( array_unique( array_map( static fn( array $item ): int => $item[0]->variation_id ?: $item[0]->product_id, $this->items() ) ) );
 	}
 
 	/**
@@ -643,6 +697,51 @@ final class Snapshot {
 	 */
 	public function age( int $now ): ?int {
 		return $this->started > 0 ? max( 0, $now - $this->started ) : null;
+	}
+
+	/**
+	 * Whether any item is a gift card being bought.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public function has_gift_card_products(): bool {
+		return $this->any( static fn( Line $line ): bool => $line->gift_card );
+	}
+
+	/**
+	 * Whether any item is a bundle (Product Bundles) or a composite
+	 * (Composite Products), of this product type.
+	 *
+	 * @param string $type `bundle` or `composite`.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public function has_type( string $type ): bool {
+		return in_array( $type, $this->product_types(), true );
+	}
+
+	/**
+	 * The items: each line of its own, and each bundle or composite with
+	 * the lines here that are part of it -- once, even when the bundle's
+	 * own line is not among the items a rule picked.
+	 *
+	 * @return array<int, array{0: Line, 1: Line[]}> The item, and its lines here.
+	 * @since 1.0.0
+	 */
+	private function items(): array {
+		$items = [];
+
+		foreach ( $this->lines as $line ) {
+			$item = $line->item();
+			$id   = spl_object_id( $item );
+
+			$items[ $id ] ??= [ $item, [] ];
+			$items[ $id ][1][] = $line;
+		}
+
+		return array_values( $items );
 	}
 
 	/**

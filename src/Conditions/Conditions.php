@@ -32,8 +32,9 @@ use WC_Product;
  * order ones the `order`, the product ones the `product`.
  *
  * The shop's extensions add their own while they are active: WooCommerce
- * Subscriptions, EU VAT Number, Points and Rewards, Product Add-Ons and
- * Product Vendors, each read as the extension keeps its data.
+ * Subscriptions, EU VAT Number, Points and Rewards, Product Add-Ons,
+ * Product Vendors, Product Bundles and Composite Products, Gift Cards and
+ * Memberships, each read as the extension keeps its data.
  *
  * @since 1.0.0
  */
@@ -63,7 +64,8 @@ final class Conditions {
 	 * One group's conditions.
 	 *
 	 * @param string $category `cart`, `items`, `shipping`, `billing`, `checkout`, `customer`, `order` or `product`;
-	 *                         for an active extension `subscriptions`, `eu_vat`, `points`, `addons` or `vendors`.
+	 *                         for an active extension `subscriptions`, `eu_vat`, `points`, `addons`, `vendors`,
+	 *                         `bundles` (Product Bundles or Composite Products), `gift_cards` or `memberships`.
 	 *
 	 * @return array<string, array>
 	 * @since 1.0.0
@@ -96,6 +98,9 @@ final class Conditions {
 			'points'        => [ Reader\Points::is_active(), [ Extensions\Points::class, 'get_all' ] ],
 			'addons'        => [ Reader\AddOns::is_active(), [ Extensions\AddOns::class, 'get_all' ] ],
 			'vendors'       => [ Reader\Vendors::is_active(), [ Extensions\Vendors::class, 'get_all' ] ],
+			'bundles'       => [ Reader\Bundles::is_active() || Reader\Composites::is_active(), [ Extensions\Bundles::class, 'get_all' ] ],
+			'gift_cards'    => [ Reader\GiftCards::is_active(), [ Extensions\GiftCards::class, 'get_all' ] ],
+			'memberships'   => [ Reader\Memberships::is_active(), [ Extensions\Memberships::class, 'get_all' ] ],
 		];
 
 		return array_map( static fn( array $set ): callable => $set[1], array_filter( $sets, static fn( array $set ): bool => $set[0] ) );
