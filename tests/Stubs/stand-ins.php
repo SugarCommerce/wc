@@ -905,6 +905,10 @@ class WC_GC_Gift_Card {
 	 * @return bool
 	 */
 	public function redeem( $user_id ) {
+		if ( Answers::$redeeming_off ) {
+			throw new Exception( 'Redeeming is disabled.' );
+		}
+
 		Answers::$redeemed[ $this->data->get_id() ] = (int) $user_id;
 
 		return true;

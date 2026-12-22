@@ -228,6 +228,30 @@ final class GiftCardsTest extends TestCase {
 	}
 
 	/**
+	 * A shop that does not let cards be added to an account still gives the
+	 * card, by email: it is made by then, and an error would have it made
+	 * twice.
+	 *
+	 * @return void
+	 */
+	public function test_a_card_no_account_can_take_is_still_given(): void {
+		Answers::$redeeming_off = true;
+		$sent                   = did_action( GiftCards::SEND_ACTION );
+
+		$id = GiftCards::issue(
+			[
+				'amount'    => 15,
+				'recipient' => 'anna@example.test',
+				'account'   => self::factory()->user->create(),
+			]
+		);
+
+		$this->assertIsInt( $id );
+		$this->assertSame( 15.0, GiftCards::balance( $id ) );
+		$this->assertSame( $sent + 1, did_action( GiftCards::SEND_ACTION ) );
+	}
+
+	/**
 	 * A card worth nothing, or for an address that is not one, is not made.
 	 *
 	 * @return void

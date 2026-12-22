@@ -151,7 +151,7 @@ final class GiftCards {
 	 *     @type string $sender_email The sender's email; '' for none.
 	 *     @type string $message   A message printed on it; '' for none.
 	 *     @type int    $expires   When it expires, a Unix time; 0 for never.
-	 *     @type int    $account   An account to add it to, whose balance then pays at the checkout; 0 for none.
+	 *     @type int    $account   An account to add it to, whose balance then pays at the checkout, where the shop allows that; 0 for none.
 	 *     @type string $currency  Its currency; the shop's when ''.
 	 *     @type bool   $send      Whether to email it now. Default true.
 	 * }
@@ -212,7 +212,7 @@ final class GiftCards {
 		self::log_issued( $data );
 
 		if ( (int) ( $card['account'] ?? 0 ) > 0 ) {
-			( new WC_GC_Gift_Card( $data ) )->redeem( (int) $card['account'] );
+			self::add_to_account( $data, (int) $card['account'] );
 		}
 
 		if ( (bool) ( $card['send'] ?? true ) ) {
@@ -274,6 +274,25 @@ final class GiftCards {
 		$data = new WC_GC_Gift_Card_Data( $id );
 
 		return $data->get_id() > 0 ? $data : null;
+	}
+
+	/**
+	 * Add a card to an account's balance, where the shop allows it. One
+	 * Gift Cards refuses to add is still a good card, used by its code: it
+	 * is saved by then, so failing here would have it made again.
+	 *
+	 * @param WC_GC_Gift_Card_Data $data    The card.
+	 * @param int                  $user_id The account.
+	 *
+	 * @return bool Whether it was added.
+	 * @since 1.0.0
+	 */
+	private static function add_to_account( WC_GC_Gift_Card_Data $data, int $user_id ): bool {
+		try {
+			return (bool) ( new WC_GC_Gift_Card( $data ) )->redeem( $user_id );
+		} catch ( Throwable ) {
+			return false;
+		}
 	}
 
 	/**

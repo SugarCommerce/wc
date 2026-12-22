@@ -113,6 +113,13 @@ final class Answers {
 	public static array $redeemed = [];
 
 	/**
+	 * Whether the shop does not let cards be added to an account.
+	 *
+	 * @var bool
+	 */
+	public static bool $redeeming_off = false;
+
+	/**
 	 * Forget every answer.
 	 *
 	 * @return void
@@ -132,5 +139,6 @@ final class Answers {
 		self::$card_meta          = [];
 		self::$activity           = [];
 		self::$redeemed           = [];
+		self::$redeeming_off      = false;
 	}
 }
