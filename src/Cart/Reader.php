@@ -109,6 +109,12 @@ final class Reader {
 	 * time before; Gift Cards leaves 0 when the cards cover it all. In both
 	 * the total is the items, shipping and fees worked out so far.
 	 *
+	 * Otherwise what the cards pay goes back on, if it was taken off: a
+	 * total from a page where Gift Cards takes nothing off (the classic cart
+	 * page) is whole already, though the session holds the cards' share.
+	 * Whichever is nearer what the cart's parts come to is the total; it
+	 * need not match, as other plugins may change the total themselves.
+	 *
 	 * @param WC_Cart $cart       The cart.
 	 * @param float   $gift_cards What gift cards pay of it.
 	 *
@@ -117,17 +123,18 @@ final class Reader {
 	 */
 	private static function cart_total( WC_Cart $cart, float $gift_cards ): float {
 		$total = (float) $cart->get_total( 'edit' );
-
-		if ( $total > 0 ) {
-			return $total + $gift_cards;
-		}
-
-		return max(
+		$parts = max(
 			0.0,
 			(float) $cart->get_cart_contents_total() + (float) $cart->get_cart_contents_tax()
 			+ (float) $cart->get_shipping_total() + (float) $cart->get_shipping_tax()
 			+ (float) $cart->get_fee_total() + (float) $cart->get_fee_tax()
 		);
+
+		if ( $total <= 0 ) {
+			return $parts;
+		}
+
+		return abs( $total + $gift_cards - $parts ) < abs( $total - $parts ) ? $total + $gift_cards : $total;
 	}
 
 	/**

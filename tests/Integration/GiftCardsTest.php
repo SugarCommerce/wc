@@ -97,6 +97,36 @@ final class GiftCardsTest extends TestCase {
 	}
 
 	/**
+	 * On the classic cart page Gift Cards leaves the total alone and the
+	 * share it saved at the checkout where it was. The checkout then reads
+	 * that cart before adding it up again: the share was not taken off, so
+	 * it is not put back.
+	 *
+	 * @return void
+	 */
+	public function test_a_share_not_taken_off_is_not_put_back(): void {
+		WC()->cart->add_to_cart( $this->simple( [ 'regular_price' => '50' ] )->get_id() );
+		Answers::$session_cards = [
+			[
+				'giftcard' => null,
+				'amount'   => 30.0,
+			],
+		];
+		WC()->cart->calculate_totals();
+
+		$this->assertEqualsWithDelta( 50.0, Reader::cart()->total, 0.001 );
+
+		WC()->cart->set_total( 20 );
+		$this->assertEqualsWithDelta( 50.0, Reader::cart()->total, 0.001 );
+
+		// Another plugin's few pence on the total are kept either way.
+		WC()->cart->set_total( 50.4 );
+		$this->assertEqualsWithDelta( 50.4, Reader::cart()->total, 0.001 );
+		WC()->cart->set_total( 20.4 );
+		$this->assertEqualsWithDelta( 50.4, Reader::cart()->total, 0.001 );
+	}
+
+	/**
 	 * Where Gift Cards takes nothing off -- the classic cart page with its
 	 * cart features off -- nothing is paid with gift cards, whatever the
 	 * session still holds from the checkout.
